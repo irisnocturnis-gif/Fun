@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#181c1b">
+<meta name="description" content="Une chambre expérimentale en trois actes, où même les règles peuvent être mises à l'épreuve.">
+<title>The Impossible Room · FUN</title>
+<link rel="stylesheet" href="room.css">
+<script src="room.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#commandes">Aller aux commandes</a>
+<div class="shell">
+<header class="mast">
+<a class="back" href="../index.html">← FUN</a>
+<span class="specimen">INSTITUT DES LIEUX NON ADMIS <span>/</span> N° 01</span>
+<button id="motion" class="quiet" type="button" aria-pressed="false">Mouvement : normal</button>
+</header>
+<main>
+<section class="intro" aria-labelledby="titre">
+<p class="eyebrow"><span class="dot"></span> PROTOCOLE INTÉRIEUR</p>
+<h1 id="titre">The Impossible <i>Room</i></h1>
+<p class="tagline">La pièce n’est pas verrouillée. Elle n’est simplement pas d’accord avec sa propre sortie.</p>
+</section>
+<nav class="progress" aria-label="Progression">
+<ol><li data-step="0">01 <span>Le Seuil</span></li><li data-step="1">02 <span>Le Registre</span></li><li data-step="2">03 <span>Les Verrous</span></li></ol>
+</nav>
+<div class="layout">
+<figure class="view">
+<svg id="room" viewBox="0 0 640 430" aria-hidden="true" focusable="false">
+<defs>
+<linearGradient id="stone" x2="0" y2="1"><stop stop-color="#343c37"/><stop offset="1" stop-color="#222a27"/></linearGradient>
+<linearGradient id="door" x2="0" y2="1"><stop stop-color="#283431"/><stop offset="1" stop-color="#1b2724"/></linearGradient>
+<pattern id="grain" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M1 3h1m4 3h1" stroke="#617067" stroke-opacity=".23" stroke-width="1"/></pattern>
+</defs>
+<rect width="640" height="430" fill="#222825"/>
+<path d="M10 378H630M10 403H630M45 355V414m550-59v59" fill="none" stroke="#5b655b" stroke-opacity=".35"/>
+<path d="M20 350 319 208 620 350 320 414Z" fill="#303734" stroke="#657167" stroke-opacity=".55"/>
+<path d="M89 328 320 225 551 328 320 399Z" fill="#242b28" stroke="#49594f"/>
+<path d="M155 311 320 246 485 311 320 372Z" fill="url(#grain)" stroke="#4b5c53"/>
+<path d="M87 129 320 26 553 129 553 314 320 391 87 314Z" fill="none" stroke="#4d5e55" stroke-dasharray="3 7"/>
+<path d="M95 143 320 45 545 143V298L320 381 95 298Z" fill="url(#stone)" stroke="#7b8778" stroke-opacity=".65"/>
+<path d="M95 143 320 226 545 143M320 45V226m0 155V226" fill="none" stroke="#687a6f" stroke-opacity=".53"/>
+<path d="M115 154 320 64 525 154 320 235Z" fill="#39433d" stroke="#6b786c"/>
+<path d="M115 154 320 235 525 154V281L320 359 115 281Z" fill="#252e2a" stroke="#5b6b61" stroke-width="1.5"/>
+<path d="M115 154 320 64 525 154 M115 281 320 201 525 281 M320 64V201" fill="none" stroke="#536359" opacity=".8"/>
+<path d="M131 276 320 205 509 276 320 346Z" fill="#343f39" stroke="#67786a"/>
+<path d="M220 243 409 315m-154-85 189 72m-223 13 189-72m-224 59 189-72" stroke="#68796d" opacity=".56" fill="none"/>
+<path d="M229 136 320 99 411 136 411 249 320 288 229 249Z" fill="#71704e" stroke="#a9a079"/>
+<path d="M239 141 320 108 401 141 401 243 320 275 239 243Z" fill="url(#door)" stroke="#9e9870"/>
+<g id="hatch"><path d="M245 145 320 114 395 145 395 241 320 270 245 241Z" fill="#333f36" stroke="#829384"/><path d="M320 118V268m-76-88 151-48m-151 92 151-48" stroke="#698173" opacity=".7"/><path d="M296 202H344" stroke="#b89971" stroke-width="3"/></g>
+<g id="diagram"></g>
+<path d="M96 300 320 385 544 300m-409 15v20m370-20v20" fill="none" stroke="#a08b69" opacity=".6"/>
+<g stroke="#ad9877" opacity=".5"><path d="M20 45h28M20 45v28m572-28h28m0 0v28M20 397h28m-28 0v-28m600 28h-28m28 0v-28"/></g>
+<text x="34" y="95" class="plate-text">FIG. I</text><text x="607" y="95" text-anchor="end" class="plate-text">PLAN NON CONFORME</text>
+</svg>
+<figcaption><span id="caption">Élévation intérieure</span><span id="plate-index">01 / 03</span></figcaption>
+</figure>
+<section id="commandes" class="console" aria-labelledby="panel-title">
+<p class="eyebrow" id="panel-index"></p>
+<h2 id="panel-title" tabindex="-1"></h2>
+<p id="panel-copy" class="copy"></p>
+<div id="controls"></div>
+<p id="status" class="status" role="status" aria-atomic="true"></p>
+</section>
+</div>
+<details class="archive">
+<summary> Carnet des anomalies <span id="secret-count"></span></summary>
+<div id="finds"></div>
+</details>
+<noscript><p>Cette pièce a besoin de JavaScript. Le reste de FUN est toujours accessible via le lien ci-dessus.</p></noscript>
+</main>
+<footer><span>UNE EXPÉRIENCE FUN · AUCUN SON AUTOMATIQUE</span><button id="restart" class="quiet" type="button">Recommencer</button></footer>
+</div>
+</body>
+</html>
