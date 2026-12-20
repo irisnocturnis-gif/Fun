@@ -99,21 +99,29 @@
     const row=el('div','controls-grid'+(three?' three':''));
     row.append(...items); parent.append(row);
   }
+  let journalKey='observation-0';
+  let journalPages=[];
+  let journalIndex=0;
+  function showJournalPage(index) {
+    if(!journalPages.length)return;
+    journalIndex=Math.max(0,Math.min(index,journalPages.length-1));
+    const o=journalPages[journalIndex];journalKey=o.key;
+    const journal=$('journal');journal.replaceChildren();
+    const entry=el('article','observation'+(o.anomaly?' anomaly-page':''));
+    entry.append(el('span','entry-ref',o.ref),el('h4','',o.title),el('p','',o.body));
+    journal.append(entry);
+    $('journal-page').textContent=(journalIndex+1)+' / '+journalPages.length;
+    $('journal-prev').disabled=journalIndex===0;
+    $('journal-next').disabled=journalIndex===journalPages.length-1;
+  }
+  $('journal-prev').addEventListener('click',()=>showJournalPage(journalIndex-1));
+  $('journal-next').addEventListener('click',()=>showJournalPage(journalIndex+1));
   function archive() {
     $('secret-count').textContent=s.found.length+' / '+secrets.length;
-    const visible=observations.filter(o=>o.stage<=Math.max(s.stage,s.journalStage));
-    $('journal-count').textContent=visible.length+' / '+observations.length;
-    const journal=$('journal'); journal.replaceChildren();
-    for(const o of visible){
-      const entry=el('article','observation');
-      entry.append(el('span','entry-ref',o.ref),el('h4','',o.title),el('p','',o.body));
-      journal.append(entry);
-    }
-    const f=$('finds'); f.replaceChildren();
-    if(!s.found.length) f.append(el('p','', 'Il n’y a encore rien dans la marge.'));
-    for(const id of s.found) {
-      const row=el('p');row.append(el('strong','',badge[id]+' · '+secrets[id][0]),el('br'),document.createTextNode(secrets[id][1]));f.append(row);
-    }
+    const visible=observations.map((o,i)=>({...o,key:'observation-'+i})).filter(o=>o.stage<=Math.max(s.stage,s.journalStage));
+    $('journal-count').textContent=visible.length+' / '+observations.length+' notes';
+    journalPages=[...visible,...s.found.map(id=>({key:'anomaly-'+id,ref:badge[id]+' · ANOMALIE RELEVÉE',title:secrets[id][0],body:secrets[id][1],anomaly:true}))];
+    showJournalPage(Math.max(0,journalPages.findIndex(o=>o.key===journalKey)));
   }
   function show(shift=false, previous='') {
     const phase=scenes[s.stage];
