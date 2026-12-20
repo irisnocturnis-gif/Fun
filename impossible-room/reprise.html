@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Reprise · The Impossible Room</title><style>body{background:#171a18;color:#c5c6b6;font:16px/1.6 system-ui;max-width:36rem;margin:20vh auto;padding:24px}a{color:#bda77c}</style></head><body><h1>La salle impossible</h1><p id="status">Vérification du passage…</p><p><a href="./">Entrer dans la salle</a></p><script>
+(async () => {
+  const status = document.getElementById('status');
+  try {
+    const token = location.hash.slice(1);
+    if (!/^[A-Za-z0-9_-]{32}$/.test(token)) throw new Error('invalid');
+    const digest = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token))),b=>b.toString(16).padStart(2,'0')).join('');
+    if (digest !== 'e512e28e22a0c1046d9d96d175fb685c87798bed1f6989f8ad622a9ef7b444bb') throw new Error('invalid');
+    const key = 'fun.impossible-room.v1';
+    let saved = {};
+    try { saved = JSON.parse(localStorage.getItem(key) || '{}'); } catch {}
+    if (!saved || typeof saved !== 'object' || Array.isArray(saved)) saved = {};
+    const stage = Number.isInteger(saved.stage) && saved.stage >= 0 && saved.stage <= 7 ? saved.stage : 0;
+    saved.stage = Math.max(3,stage);
+    localStorage.setItem(key,JSON.stringify(saved));
+    location.replace('./');
+  } catch {
+    status.textContent = 'Ce passage est indisponible. Ta progression n’a pas été modifiée.';
+  }
+})();
+</script></body></html>
