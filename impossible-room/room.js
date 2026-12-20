@@ -8,6 +8,10 @@
     ['01 / ACCORD', 'Le Seuil', 'Le seuil lit deux bagues. Aligne le cuivre sur 4 et son reflet sur 1. La manivelle entraîne les deux ; le miroir ne déplace que le reflet.', 'Coupe du seuil · double cadran'],
     ['02 / VERDICT', 'Le Registre', 'Ici, chaque inscription prétend dire la vérité sur sa voisine. Donne-leur un verdict cohérent. Le registre ne tolère aucune contradiction.', 'Registre à trois inscriptions'],
     ['03 / SORTIE', 'Les Verrous', 'Ouvre les trois verrous. Chaque levier inverse son verrou et le suivant : A entraîne B, B entraîne C, C entraîne A.', 'Plan des trois verrous'],
+    ['04 / ÉQUILIBRE', 'La Balance', 'Répartis les cinq masses entre les deux plateaux. Aucune ne doit rester dans la réserve. Le seuil suivant exige un équilibre exact.', 'Coupe de la balance · cinq masses'],
+    ['05 / TRAJET', 'Les Ponts', 'Traverse chaque pont une seule fois. La salle autorise un point de départ quelconque. Les ponts existent dans les deux sens ; tu dois tous les emprunter.', 'Plan des cinq ponts · quatre îlots'],
+    ['06 / COMBINAISON', 'Le Coffre des chiffres', 'Les fiches du coffre indiquent le nombre exact de chiffres bien placés et de chiffres corrects mais mal placés. Trouve trois chiffres distincts.', 'Coffre à trois molettes'],
+    ['07 / EMPREINTE', 'Le Sceau du dehors', 'Chaque nombre indique la taille d’un groupe de cases jointives à remplir. Plusieurs groupes sont séparés par au moins une case vide. Reconstitue le dernier sceau.', 'Matrice du sceau · cinq par cinq'],
     ['DOSSIER CLOS', 'Dehors.', 'La salle n’avait pas besoin que tu obéisses à toutes ses règles. Elle avait besoin que quelqu’un sache lesquelles remettre en question.', 'Issue reconnue · dehors']
   ];
   const secrets = [
@@ -19,19 +23,39 @@
   const hints = [
     'Règle d’abord le cuivre. Le miroir te laisse ensuite déplacer le reflet sans bouger le cuivre.',
     'À partir de A, suis ce que chaque plaque impose à la suivante. Vérifie aussi l’hypothèse opposée.',
-    'Au départ, tu as zéro verrou ouvert. Combien d’ouvertures un levier double peut-il ajouter ou retirer ?'
+    'Au départ, tu as zéro verrou ouvert. Combien d’ouvertures un levier double peut-il ajouter ou retirer ?',
+    'La somme des masses est 22. Chacun des plateaux doit porter la moitié.',
+    'Un îlot traversé sans s’y arrêter utilise deux ponts. Les deux îlots reliés à un nombre impair de ponts doivent donc être ton départ et ton arrivée.',
+    'Les fiches 240 et 609 réduisent les possibilités ; confronte chaque fiche aux autres, y compris les chiffres mal placés.',
+    'Commence par les lignes ou colonnes dont les groupes et les espaces obligatoires occupent cinq cases.'
   ];
-  const blank = () => ({stage:0, ring:0, mirror:0, turns:0, vote:[0,0,0], attempts:0, masks:[], traces:0, locks:0, clutch:false, cycle:[], slips:0, found:[], paused:false});
+  const WEIGHTS=[1,3,4,6,8];
+  const ISLANDS=['A','B','C','D'];
+  const BRIDGES=[[0,1],[0,2],[1,2],[1,3],[2,3]];
+  const EDGE=(a,b)=>BRIDGES.findIndex(([x,y])=>(x===a&&y===b)||(x===b&&y===a));
+  const usedEdges=p=>p.slice(1).map((v,i)=>EDGE(p[i],v));
+  const validRoute=p=>p.length<=6&&usedEdges(p).every(v=>v>=0)&&new Set(usedEdges(p)).size===usedEdges(p).length;
+  const CLUES=[['148',1,1],['609',1,0],['762',0,1],['513',1,0],['240',0,0]];
+  const CODE=[6,1,8];
+  const TARGET=['01110','11011','10001','10101','11111'].join('').split('').reduce((n,v,i)=>n+(v==='1'?(1<<i):0),0);
+  const runs=bits=>{let groups=[],n=0;for(const v of bits){if(v)n++;else if(n){groups.push(n);n=0}}if(n)groups.push(n);return groups.length?groups:[0]};
+  const rowClues=Array.from({length:5},(_,r)=>runs(Array.from({length:5},(_,c)=>!!(TARGET&(1<<(r*5+c))))));
+  const colClues=Array.from({length:5},(_,c)=>runs(Array.from({length:5},(_,r)=>!!(TARGET&(1<<(r*5+c))))));
+  const pans=()=>[1,2].map(p=>WEIGHTS.reduce((n,w,i)=>n+(s.pans[i]===p?w:0),0));
+  const blank = () => ({stage:0, ring:0, mirror:0, turns:0, vote:[0,0,0], attempts:0, masks:[], traces:0, locks:0, clutch:false, cycle:[], slips:0, found:[], paused:false,pans:[0,0,0,0,0],route:[],digits:[0,0,0],gridMask:0});
   let s = blank();
   try {
     const saved = JSON.parse(localStorage.getItem(stores) || 'null');
     if(saved && typeof saved === 'object'){
       const inRange = (v, max) => Number.isInteger(v) && v >= 0 && v <= max;
-      for(const [k,max] of Object.entries({stage:3, ring:5, mirror:2, turns:6, attempts:999, traces:3, locks:7, slips:999})){
+      for(const [k,max] of Object.entries({stage:7, ring:5, mirror:2, turns:6, attempts:999, traces:3, locks:7, slips:999,gridMask:33554431})){
         if(inRange(saved[k],max)) s[k]=saved[k];
       }
       for(const k of ['clutch','paused']) if(typeof saved[k]==='boolean') s[k]=saved[k];
       if(Array.isArray(saved.vote) && saved.vote.length===3 && saved.vote.every(v=>inRange(v,2))) s.vote=saved.vote.slice();
+      if(Array.isArray(saved.pans)&&saved.pans.length===5&&saved.pans.every(v=>inRange(v,2)))s.pans=saved.pans.slice();
+      if(Array.isArray(saved.route)&&saved.route.every(v=>inRange(v,3))&&validRoute(saved.route))s.route=saved.route.slice();
+      if(Array.isArray(saved.digits)&&saved.digits.length===3&&saved.digits.every(v=>inRange(v,9)))s.digits=saved.digits.slice();
       for(const [k,max] of Object.entries({masks:7,cycle:2,found:2})){
         if(Array.isArray(saved[k])) s[k]=[...new Set(saved[k].filter(v=>inRange(v,max)))];
       }
@@ -78,7 +102,7 @@
   function show(shift=false, previous='') {
     const phase=scenes[s.stage];
     $('panel-index').textContent=phase[0]; $('panel-title').textContent=phase[1]; $('panel-copy').textContent=phase[2];
-    $('caption').textContent=phase[3]; $('plate-index').textContent=s.stage===3?'SORTIE':('0'+(s.stage+1)+' / 03');
+    $('caption').textContent=phase[3]; $('plate-index').textContent=s.stage===7?'SORTIE':('0'+(s.stage+1)+' / 07');
     const m=$('motion');
     m.textContent=motion.matches?'Mouvement : réduit (système)':s.paused?'Mouvement : coupé':'Mouvement : normal';
     m.disabled=motion.matches; m.setAttribute('aria-pressed', String(still()));
@@ -129,6 +153,45 @@
       ]);
     }
     if(s.stage===3) {
+      const [left,right]=pans();
+      panel('Gauche : '+left+' · Droite : '+right+' · Réserve : '+s.pans.filter(v=>v===0).length,pane);
+      for(let i=0;i<WEIGHTS.length;i++){
+        const row=el('div','vote-row');
+        row.append(el('span','', 'Masse '+WEIGHTS[i]),control(['Réserve','Gauche','Droite'][s.pans[i]],'mass'+i,{accessible:'Masse '+WEIGHTS[i]+' : '+['réserve','gauche','droite'][s.pans[i]]}));
+        pane.append(row);
+      }
+      group(pane,[control('Vérifier l’équilibre','balancecheck',{primary:true}),control('Vider les plateaux','massreset'),control('Demander un indice','hint',{wide:true})]);
+    }
+    if(s.stage===4) {
+      const edges=usedEdges(s.route),last=s.route[s.route.length-1];
+      panel('Trajet : '+(s.route.map(i=>ISLANDS[i]).join(' → ')||'Choisis ton départ')+' · '+edges.length+' / 5 ponts',pane);
+      group(pane,ISLANDS.map((v,i)=>control((s.route.length?'Aller vers ':'Départ ')+' '+v,'island'+i,{disabled:s.route.length>0&&(EDGE(last,i)<0||edges.includes(EDGE(last,i))||edges.length===5)})));
+      group(pane,[control('Vérifier le trajet','bridgecheck',{primary:true}),control('Annuler le trajet','bridgereset'),control('Demander un indice','hint',{wide:true})]);
+    }
+    if(s.stage===5) {
+      const list=el('div','code-clues');
+      list.append(el('p','proof','Fiche · bien placé / correct mais mal placé'));
+      for(const [g,ok,mis] of CLUES)list.append(el('p','readout',g+'  ·  '+ok+' bien placé'+(ok>1?'s':'')+' / '+mis+' mal placé'+(mis>1?'s':'')));
+      pane.append(list);panel('Combinaison : '+s.digits.join(' '),pane);
+      group(pane,s.digits.map((v,i)=>control(String(v)+'  +','digit'+i,{accessible:'Molette '+(i+1)+' : '+v+', chiffre suivant'})),true);
+      group(pane,s.digits.map((v,i)=>control('−','prev'+i,{accessible:'Molette '+(i+1)+' : '+v+', chiffre précédent'})),true);
+      group(pane,[control('Ouvrir le coffre','codecheck',{primary:true}),control('Demander un indice','hint')]);
+    }
+    if(s.stage===6) {
+      const grid=el('div','nonogram');grid.setAttribute('role','group');grid.setAttribute('aria-label','Grille du sceau, cinq lignes et cinq colonnes');
+      grid.append(el('span','nonogram-clue',''));
+      for(const c of colClues)grid.append(el('span','nonogram-clue col',c.join('\n')));
+      for(let r=0;r<5;r++){
+        grid.append(el('span','nonogram-clue row',rowClues[r].join(' ')));
+        for(let c=0;c<5;c++){
+          const i=r*5+c,on=!!(s.gridMask&(1<<i));
+          const n=control(on?'◆':'·','cell'+i,{pressed:on,accessible:'Ligne '+(r+1)+', colonne '+(c+1)+' : '+(on?'remplie':'vide')});n.classList.add('nonogram-cell');grid.append(n);
+        }
+      }
+      pane.append(grid);
+      group(pane,[control('Vérifier le sceau','gridcheck',{primary:true}),control('Effacer la grille','gridreset'),control('Demander un indice','hint',{wide:true})]);
+    }
+    if(s.stage===7) {
       panel('Sortie admise. La marge du carnet, elle, est toujours ouverte.',pane);
       group(pane,[control('Rentrer dans la salle','again',{primary:true,wide:true})]);
     }
@@ -201,8 +264,32 @@
           if(s.cycle.length>=3)s.cycle=[];
         }
       } else if(action==='door'){
-        if(s.locks===7){s.stage=3;shift=true;announce='La pièce te reconnaît une sortie.';}
+        if(s.locks===7){s.stage=3;shift=true;announce='La porte s’entrebâille. Quatre mécanismes étaient dissimulés derrière.';}
         else {s.slips=Math.min(999,s.slips+1);announce='La porte demande trois verrous ouverts. Ils doivent tous l’être en même temps.';}
+      }
+    } else if(s.stage===3) {
+      if(action.startsWith('mass')&&/^mass[0-4]$/.test(action)){
+        const i=+action.slice(-1);s.pans[i]=(s.pans[i]+1)%3;announce='La masse '+WEIGHTS[i]+' passe '+['en réserve','à gauche','à droite'][s.pans[i]]+'.';
+      }else if(action==='massreset'){s.pans=[0,0,0,0,0];announce='Les cinq masses sont en réserve.';}
+      else if(action==='balancecheck'){
+        const [l,r]=pans();if(!s.pans.includes(0)&&l===r){s.stage=4;shift=true;announce='Équilibre exact. La balance libère le plan.';}
+        else announce=s.pans.includes(0)?'Toutes les masses doivent quitter la réserve.':'La balance penche encore : '+l+' contre '+r+'.';
+      }
+    } else if(s.stage===4) {
+      if(/^island[0-3]$/.test(action)){
+        const i=+action.slice(-1),candidate=[...s.route,i];
+        if(validRoute(candidate)){s.route=candidate;announce=s.route.length===1?'Départ : '+ISLANDS[i]+'.':'Pont franchi vers '+ISLANDS[i]+'.';if(usedEdges(s.route).length===5)announce+=' Les cinq ponts ont été parcourus.';}
+      }else if(action==='bridgereset'){s.route=[];announce='Le trajet est effacé.';}
+      else if(action==='bridgecheck'){if(usedEdges(s.route).length===5){s.stage=5;shift=true;announce='Tous les ponts ont été traversés une seule fois.';}else announce='Il reste '+(5-usedEdges(s.route).length)+' pont(s) à franchir. Si tu es bloquée, recommence depuis un autre îlot.';}
+    } else if(s.stage===5) {
+      if(/^digit[0-2]$/.test(action)||/^prev[0-2]$/.test(action)){let i=+action.slice(-1);s.digits[i]=(s.digits[i]+(action.startsWith('prev')?9:1))%10;announce='Molette '+(i+1)+' : '+s.digits[i]+'.';}
+      else if(action==='codecheck'){if(s.digits.every((n,i)=>n===CODE[i])){s.stage=6;shift=true;announce='La combinaison est exacte. Le dernier sceau apparaît.';}else announce=new Set(s.digits).size!==3?'Les trois chiffres doivent être distincts.':'La combinaison ne satisfait pas toutes les fiches.';}
+    } else if(s.stage===6) {
+      if(/^cell(?:[0-9]|1[0-9]|2[0-4])$/.test(action)){const i=+action.slice(4);s.gridMask^=1<<i;announce='Case '+(Math.floor(i/5)+1)+' / '+(i%5+1)+' modifiée.';}
+      else if(action==='gridreset'){s.gridMask=0;announce='Le sceau est effacé.';}
+      else if(action==='gridcheck'){
+        if(s.gridMask===TARGET){s.stage=7;shift=true;announce='Le sceau est complet. La pièce te reconnaît enfin une sortie.';}
+        else {const wrongRows=rowClues.filter((c,r)=>runs(Array.from({length:5},(_,x)=>!!(s.gridMask&(1<<(r*5+x))))).join(',')!==c.join(',')).length;const wrongCols=colClues.filter((c,x)=>runs(Array.from({length:5},(_,r)=>!!(s.gridMask&(1<<(r*5+x))))).join(',')!==c.join(',')).length;announce='Encore '+wrongRows+' ligne(s) et '+wrongCols+' colonne(s) ne correspondent pas aux indices.';}
       }
     } else if(action==='again'){restart();return;}
     store(); show(shift,action);
@@ -272,6 +359,27 @@
         shape('text',{x:247,y:y+4,'text-anchor':'middle',class:'plate-text'},labels[i]);
         art.nodes.latches.push(shape('rect',{x:259,y:y-3,width:104,height:6,rx:2,fill:i===1?jade:brass}));
       }
+    } else if(s.stage===3){
+      art.nodes.beam=shape('g',{});
+      shape('path',{d:'M320 137 V235 M290 235H350',stroke:brass,'stroke-width':3,fill:'none'});
+      shape('path',{d:'M275 164H365',stroke:brass,'stroke-width':3,fill:'none'},undefined,art.nodes.beam);
+      art.nodes.pans=[];art.nodes.panGroups=[];
+      for(let i=0;i<2;i++){
+        const x=275+i*90;
+        const g=shape('g',{});art.nodes.panGroups.push(g);
+        shape('path',{d:'M'+x+' 165 l-20 36 h40 Z',fill:dark,stroke:jade},undefined,g);
+        art.nodes.pans.push(shape('text',{x,y:218,'text-anchor':'middle',fill:brass,'font-size':15},'0',g));
+      }
+    } else if(s.stage===4){
+      art.points=[[261,193],[320,145],[320,241],[379,193]];
+      art.nodes.bridges=BRIDGES.map(([a,b])=>shape('line',{x1:art.points[a][0],y1:art.points[a][1],x2:art.points[b][0],y2:art.points[b][1],stroke:dim,'stroke-width':3,'stroke-linecap':'round'}));
+      art.nodes.isles=art.points.map(([x,y],i)=>{const g=shape('g',{});const n=shape('circle',{cx:x,cy:y,r:13,fill:dark,stroke:brass},undefined,g);shape('text',{x,y:y+4,'text-anchor':'middle',fill:jade,'font-size':12},ISLANDS[i],g);return n;});
+    } else if(s.stage===5){
+      art.nodes.digits=[];
+      for(let i=0;i<3;i++){let x=271+i*49;shape('rect',{x:x-18,y:155,width:36,height:74,rx:3,fill:dark,stroke:brass,'stroke-width':1.5});art.nodes.digits.push(shape('text',{x,y:198,'text-anchor':'middle',fill:jade,'font-size':25,'font-family':'monospace'},'0'));shape('path',{d:'M'+(x-10)+' 169h20 M'+(x-10)+' 215h20',fill:'none',stroke:dim});}
+    } else if(s.stage===6){
+      art.nodes.cells=[];
+      for(let r=0;r<5;r++)for(let c=0;c<5;c++){art.nodes.cells.push(shape('rect',{x:258+c*25,y:131+r*25,width:21,height:21,rx:2,fill:dark,stroke:dim}));}
     } else {
       shape('path',{d:'M273 232 320 251 367 232 367 167 320 146 273 167Z',fill:'#45584e',stroke:jade,'stroke-width':1.5});
       shape('path',{d:'M294 223 320 233 346 223 346 175 320 164 294 175Z',fill:'#627b6b',stroke:brass});
@@ -292,10 +400,16 @@
       }
     } else if(s.stage===2){
       n.latches.forEach((v,i)=>v.setAttribute('transform','translate('+p[i+2]+' 0)'));
+    } else if(s.stage===3){
+      const [l,r]=pans();const angle=Math.max(-10,Math.min(10,(r-l)*1.3));n.beam.setAttribute('transform','rotate('+angle+' 320 164)');const rad=angle*Math.PI/180;n.panGroups.forEach((g,i)=>{const a=(i===0?-45:45);g.setAttribute('transform','translate('+(a*(Math.cos(rad)-1))+' '+(a*Math.sin(rad))+')')});n.pans[0].textContent=String(l);n.pans[1].textContent=String(r);
+    } else if(s.stage===4){
+      const used=usedEdges(s.route);n.bridges.forEach((v,i)=>{v.setAttribute('stroke',used.includes(i)?brass:dim);v.setAttribute('stroke-dasharray',used.includes(i)?'4 3':'none')});n.isles.forEach((v,i)=>v.setAttribute('fill',s.route[s.route.length-1]===i?'#617864':dark));
+    } else if(s.stage===5){n.digits.forEach((v,i)=>v.textContent=String(s.digits[i]));
+    } else if(s.stage===6){n.cells.forEach((v,i)=>v.setAttribute('fill',s.gridMask&(1<<i)?jade:dark));
     } else if(n.open && !still()){
       n.open.setAttribute('transform','translate(0 '+(Math.sin(art.elapsed/2800)*1.8)+')');
     }
-    $('hatch').setAttribute('transform',s.stage===3?'translate('+(-Math.min(28,p[4]))+' 0)':'translate(0 0)');
+    $('hatch').setAttribute('transform',s.stage===7?'translate('+(-Math.min(28,p[4]))+' 0)':'translate(0 0)');
   }
   function tick(t){
     art.handle=0;
@@ -305,7 +419,7 @@
     for(let i=0;i<art.pose.length;i++)art.pose[i]+=(art.target[i]-art.pose[i])*f;
     draw();
     const moving=art.pose.some((v,i)=>Math.abs(v-art.target[i])>.08);
-    if(moving||s.stage===1||s.stage===3) art.handle=requestAnimationFrame(tick);
+    if(moving||s.stage===1||s.stage===7) art.handle=requestAnimationFrame(tick);
     else {art.pose=art.target.slice();draw();art.last=0;}
   }
   function syncArt(){
@@ -319,7 +433,7 @@
       }
     }
     if(s.stage===2)for(let i=0;i<3;i++)target[i+2]=s.locks&(1<<i)?31:0;
-    if(s.stage===3)target[4]=28;
+    if(s.stage===7)target[4]=28;
     art.target=target;
     if(changed||still())art.pose=target.slice();
     if(art.handle)cancelAnimationFrame(art.handle);

@@ -21,7 +21,7 @@ h1,h2{font-family:var(--serif);font-weight:400;line-height:1.04;margin:0}
 h1{font-size:clamp(2.85rem,8vw,6.65rem);letter-spacing:-.06em;max-width:16ch}
 h1 i{color:var(--gold);font-weight:400}
 .tagline,.copy{color:var(--body);max-width:55ch;margin:16px 0 0}
-.progress ol{list-style:none;padding:0;margin:0 0 14px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.progress ol{list-style:none;padding:0;margin:0 0 14px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
 .progress li{border:1px solid var(--line);padding:9px 12px;color:var(--mute)}
 .progress li span{margin-left:5px}
 .progress [aria-current=step]{color:var(--gold);background:#33362c;border-color:#887a5e}
@@ -67,3 +67,16 @@ footer{border:0;min-height:72px;margin-top:8px}
   .console .eyebrow{margin-bottom:8px}
   .copy{margin:8px 0 12px}
 }
+
+/* Les quatre nouveaux mécanismes conservent le style du dossier. */
+.progress li{padding:9px 7px;letter-spacing:.025em;white-space:normal}
+.progress li span{display:block;margin-left:0}
+.code-clues .readout{padding:7px 9px;margin:0 0 5px}
+.code-clues .proof{margin:0 0 6px}
+.nonogram{display:grid;grid-template-columns:minmax(36px,1fr) repeat(5,minmax(32px,1fr));gap:4px;margin:8px 0 16px;align-items:stretch}
+.nonogram-clue{font:600 .77rem/1.5 var(--mono);color:var(--gold);display:flex;align-items:center;justify-content:center;min-height:33px;text-align:center;white-space:normal}
+.nonogram-clue.col{min-height:42px;white-space:pre-line;line-height:1.13}
+.nonogram .nonogram-cell{padding:0;min-height:42px;aspect-ratio:1;line-height:1;font-size:1.04rem;display:grid;place-items:center}
+.nonogram .nonogram-cell[aria-pressed=true]{background:#536c5b;border-color:#aec6b2;border-style:solid;color:#fff4db}
+@media(max-width:800px){.progress ol{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:420px){.progress ol{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.progress li{padding:6px;min-height:43px}.nonogram{gap:3px}.nonogram .nonogram-cell{min-height:36px}}
