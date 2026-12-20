@@ -21,7 +21,7 @@ h1,h2{font-family:var(--serif);font-weight:400;line-height:1.04;margin:0}
 h1{font-size:clamp(2.85rem,8vw,6.65rem);letter-spacing:-.06em;max-width:16ch}
 h1 i{color:var(--gold);font-weight:400}
 .tagline,.copy{color:var(--body);max-width:55ch;margin:16px 0 0}
-.progress ol{list-style:none;padding:0;margin:0 0 14px;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.progress ol{list-style:none;padding:0;margin:0 0 14px;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
 .progress li{border:1px solid var(--line);padding:9px 12px;color:var(--mute)}
 .progress li span{margin-left:5px}
 .progress [aria-current=step]{color:var(--gold);background:#33362c;border-color:#887a5e}

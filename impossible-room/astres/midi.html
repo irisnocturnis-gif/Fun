@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#161918"><title>Lorsque midi sonne · Salle 8.2</title>
+<style>
+:root{color-scheme:dark;--bg:#181b1a;--panel:#222622;--ink:#dad5c5;--muted:#a9aea2;--brass:#b89a63;--moon:#87adb7;--line:#485248}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 34% 26%,#242922 0,#151817 62%);color:var(--ink);font:16px/1.5 system-ui,sans-serif;min-height:100vh}main{max-width:1080px;margin:auto;padding:22px clamp(14px,4vw,36px) 28px}header{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid var(--line);padding-bottom:12px}.tag{color:var(--brass);font:12px monospace;letter-spacing:2px}.chapter{color:var(--muted);font:13px monospace}.heading{font:clamp(34px,6vw,57px)/1.04 Georgia,serif;font-weight:400;margin:23px 0 7px}.intro{color:var(--muted);max-width:760px;margin-top:8px}.layout{display:grid;grid-template-columns:1.15fr 1fr;gap:20px;align-items:start}.plate{background:#1b201d;border:1px solid var(--line);padding:10px 8px 14px;min-width:0;border-radius:4px}svg{display:block;width:100%;height:auto;max-height:60vh;margin:auto}.figlabel{display:flex;justify-content:space-between;color:var(--muted);font:12px monospace;gap:10px;padding:8px 12px 0;border-top:1px solid #3c463b}.mechanism{border:1px solid #4d5548;background:var(--panel);padding:17px;border-radius:5px}.verse{font:20px/1.55 Georgia,serif;margin:0 0 16px;padding:12px 14px;border-left:2px solid #ad8b54;color:#ddd3bb;background:#1a1f1b}.verse span{display:block;color:#a6b0bd;font-size:17px}.ctrl{padding:10px 0;border-top:1px solid #414a42;display:grid;grid-template-columns:minmax(0,1fr) 44px 44px;gap:8px;align-items:center}.ctrl strong{display:block;font-weight:600}.ctrl small{color:var(--muted);display:block;font-size:12px}.twist{font-size:23px;min-height:44px;padding:0}button{background:#303831;border:1px solid #657064;color:var(--ink);border-radius:4px;cursor:pointer;font:inherit;min-height:44px;padding:10px 13px;touch-action:manipulation}button:active{background:#4a5144}button:focus-visible{outline:2px solid var(--brass);outline-offset:3px}button:disabled{opacity:.5;cursor:default}.primary{background:#494333;border-color:#9c895e}.wide{width:100%;margin-top:12px}.toolrow{display:flex;gap:8px;margin-top:10px}.toolrow button{flex:1;font-size:13px}.status{min-height:3em;font-size:14px;color:#c5b88f;margin-bottom:0}.counter{font:12px monospace;color:#a8b2a1;margin:7px 0 0}.rotor{transform-origin:250px 250px;transform-box:view-box;transition:transform .65s cubic-bezier(.2,.7,.25,1)}.seal-half{transition:transform 1.2s cubic-bezier(.2,.75,.3,1),opacity .9s}.unlocked #leftSeal{transform:translateX(-22px);opacity:.2}.unlocked #rightSeal{transform:translateX(22px);opacity:.2}.unlocked #heart{opacity:1}.still .rotor,.still .seal-half,.still #heart{transition:none!important}#heart{opacity:0;transition:opacity 1.3s}
+@media(max-width:730px){main{padding:12px}.layout{grid-template-columns:1fr;gap:12px}.heading{margin-top:16px}.intro{font-size:14px;margin-bottom:13px}.plate{padding:6px 6px 10px}svg{max-height:unset}.mechanism{padding:14px}.verse{font-size:18px}.tag{letter-spacing:1px}.chapter{font-size:11px}}
+@media(prefers-reduced-motion:reduce){.rotor,.seal-half,#heart{transition:none!important}}
+
+.instructions{margin:0 0 8px;border:1px solid #49534a;border-radius:4px;background:#1a1f1b}.instructions summary{cursor:pointer;padding:9px 12px;font-size:15px;color:#c5b88f;min-height:42px;display:list-item}.instructions .verse{margin:0;border-left:0;border-top:1px solid #49534a}
+@media(max-width:730px){
+main{padding:8px 10px 12px}
+header{padding-bottom:6px;gap:4px}
+.heading{font-size:clamp(23px,6.1vw,30px);margin:7px 0 10px;line-height:1.15}
+.heading br{display:none}
+.intro{display:none}
+.layout{gap:7px;align-items:stretch}
+.plate{position:sticky;top:0;z-index:2;padding:3px 4px 5px;background:#1b201d;box-shadow:0 5px 10px #15181755;}
+.plate svg{width:auto;height:auto;max-width:100%;max-height:min(37svh,338px)}
+.figlabel{font-size:11px;padding:4px 6px 0}
+.mechanism{padding:8px}
+.instructions{margin-bottom:7px}
+.instructions summary{min-height:36px;padding:6px 8px}
+.instructions .verse{font-size:17px;padding:10px}
+.instructions .verse span{font-size:15px}
+.controls-group{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.ctrl{border:1px solid #414a42;border-radius:4px;padding:5px 3px;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;align-items:end;text-align:center}
+.ctrl>div{grid-column:1/-1;align-self:start;min-height:0}
+.ctrl strong{font-size:13px;line-height:1.15}
+.ctrl small{font-size:11px;line-height:1.2;margin:3px 0;min-height:26px}
+.twist{font-size:22px;min-height:44px;width:100%;padding:0}
+.wide{margin-top:7px}
+.toolrow{margin-top:6px}
+.toolrow button{min-height:44px;padding:4px 6px}
+.status{min-height:0;margin:6px 0 0;font-size:13px;line-height:1.4}
+}
+@media(max-width:730px) and (max-height:610px){.plate svg{max-height:32svh}.heading{font-size:22px;margin:5px 0 6px}}
+.unlocked #heart{pointer-events:none}.unlocked .seal-half{pointer-events:none}#heart{pointer-events:none}#heart:focus-visible path{stroke:#d9c99f;stroke-width:3}.unlocked #check{display:none}#heart{opacity:1;transition:none}#cine-controls[hidden],#cine-skip[hidden],#cine-replay[hidden]{display:none}#main-return{color:#c5b88f}#main-return[hidden]{display:none}</style><script src="progress.js?v=1"></script></head>
+<body><main><header><span class="tag">THE IMPOSSIBLE ROOM</span><span class="chapter">08.2 / FINALE</span></header>
+<h1 class="heading">Lorsque midi sonne</h1><p class="intro">L’étoile de l’aube couvre désormais tout le cadran, avec le cœur au centre. Lorsque midi sonne, les amoureux se tournent vers l’astre opposé.</p>
+<div class="layout"><div class="plate"><svg viewBox="0 0 500 500" role="img" aria-label="Médaillon à trois anneaux, étoile gravée sur la couronne céleste. Repères de midi en haut et de la Lune en bas." xmlns="http://www.w3.org/2000/svg"><defs>
+<radialGradient id="stone"><stop stop-color="#34382f"/><stop offset="1" stop-color="#1b231f"/></radialGradient>
+<linearGradient id="bronze" x1="0" x2="1" y1="0" y2="1"><stop stop-color="#786244"/><stop offset=".48" stop-color="#c1a473"/><stop offset="1" stop-color="#6b563e"/></linearGradient>
+<linearGradient id="blue" x1="0" x2="1"><stop stop-color="#53686f"/><stop offset=".5" stop-color="#9abbc3"/><stop offset="1" stop-color="#53686f"/></linearGradient></defs>
+<circle cx="250" cy="250" r="220" fill="url(#stone)" stroke="#756a4d" stroke-width="2"/><circle cx="250" cy="250" r="212" fill="none" stroke="#424c42" stroke-width="10"/>
+<path d="M37 250 A213 213 0 0 1 463 250" fill="none" stroke="#aa8d57" stroke-width="2.5"/><path d="M463 250 A213 213 0 0 1 37 250" fill="none" stroke="#66858d" stroke-width="2.5"/>
+<g stroke="#878365" stroke-width="1.5" id="fixedmarks"></g>
+<g id="rings">
+<g class="rotor" id="sky">
+<circle cx="250" cy="250" r="172" fill="none" stroke="#29342e" stroke-width="49"/>
+<circle cx="250" cy="250" r="196" fill="none" stroke="url(#bronze)" stroke-width="3"/><circle cx="250" cy="250" r="148" fill="none" stroke="#7c704f" stroke-width="2"/>
+<g id="skyMarks"></g>
+
+
+</g>
+<g class="rotor" id="gold">
+<circle cx="250" cy="250" r="122" fill="none" stroke="#302e25" stroke-width="43"/>
+<circle cx="250" cy="250" r="144" fill="none" stroke="url(#bronze)" stroke-width="2.5"/><circle cx="250" cy="250" r="100" fill="none" stroke="#786442" stroke-width="2"/>
+<g id="goldMarks"></g>
+
+</g>
+<g class="rotor" id="silver">
+<circle cx="250" cy="250" r="76" fill="none" stroke="#283339" stroke-width="39"/>
+<circle cx="250" cy="250" r="96" fill="none" stroke="url(#blue)" stroke-width="2.5"/><circle cx="250" cy="250" r="56" fill="none" stroke="#60767a" stroke-width="2"/>
+<g id="silverMarks"></g>
+
+</g></g>
+<g id="aube-star" class="rotor" pointer-events="none"><path d="M250.00 78.00 L351.10 389.15 L86.42 196.85 L413.58 196.85 L148.90 389.15 L250.00 78.00 Z" stroke="#bca16c" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none" opacity=".92"/></g>
+<g id="sky-symbols" class="rotor"><g transform="translate(250 78)"><circle r="19" fill="#624e30" stroke="#a78b59"/><g stroke="#c3a369" stroke-width="2.8" id="sunRays"></g><circle r="10.5" fill="#c6a86f" stroke="#dec496"/></g><g transform="translate(250 422)"><circle r="19" fill="#2c3b42" stroke="#77979f"/><path d="M5 -12 A13 13 0 1 0 11 8 A10 10 0 0 1 5 -12Z" fill="#a2c2c7" stroke="#bbd0ca" stroke-width="1"/></g></g>
+<g id="gold-symbols" class="rotor"><g transform="translate(250 128) rotate(180)"><circle r="18" fill="#3e3426" stroke="#b89961"/><path d="M-6 2Q-10 -2 -12 -12L12 -12Q10 -2 6 2L5 6H-5Z" fill="#a78a55"/><circle cy="7" r="5.6" fill="#e0bf83"/><path d="M-2 12L2 12 0 16Z" fill="#e0bf83"/></g></g>
+<g id="silver-symbols" class="rotor"><g transform="translate(250 174)"><circle r="17" fill="#2b3c43" stroke="#87aab5"/><path d="M-6 -2Q-10 2 -12 12L12 12Q10 2 6 -2L5 -6H-5Z" fill="#7f9fa9"/><circle cy="-7" r="5.5" fill="#c0d0cc"/><path d="M-2 -12L2 -12 0 -16Z" fill="#c0d0cc"/></g></g>
+<circle cx="250" cy="250" r="49" fill="#131b18" stroke="#7c7052" stroke-width="2"/>
+<g id="heart" role="img" aria-label="Le cœur au centre du cadran"><circle r="42" cx="250" cy="250" fill="transparent"/><path d="M250 269C238 259 224 250 231 239Q240 230 250 243Q260 230 269 239C276 250 262 259 250 269Z" fill="#b9a375" stroke="#dac49b" stroke-width="1.5"/></g>
+<g id="fixed-sight" fill="none" stroke-width="2.5" stroke-linecap="round" pointer-events="none">
+<path d="M250 45V54M250 101V150M250 198V202M250 298V348M250 396V398M250 446V456" stroke="#9d916e" stroke-dasharray="3 4"/>
+<path d="M242 45L250 54 258 45" stroke="#d4bd86" stroke-width="3"/>
+<path d="M242 456L250 446 258 456" stroke="#a9c5c6" stroke-width="3"/><g transform="translate(250 78)" stroke="#d4bd86"><path d="M-21 -10V-22H-10M10 -22H21V-10M21 10V22H10M-10 22H-21V10"/></g><g transform="translate(250 174)" stroke="#a9c5c6"><path d="M-21 -10V-22H-10M10 -22H21V-10M21 10V22H10M-10 22H-21V10"/></g><g transform="translate(250 372)" stroke="#d4bd86"><path d="M-21 -10V-22H-10M10 -22H21V-10M21 10V22H10M-10 22H-21V10"/></g><g transform="translate(250 422)" stroke="#a9c5c6"><path d="M-21 -10V-22H-10M10 -22H21V-10M21 10V22H10M-10 22H-21V10"/></g></g><text x="250" y="35" text-anchor="middle" fill="#d4bd86" font-family="monospace" font-size="15" font-weight="bold">MIDI · 12 H</text><text x="250" y="473" text-anchor="middle" fill="#a9c5c6" font-family="monospace" font-size="14">LUNE · 6 H</text><defs><clipPath id="eclipse-clip"><circle cx="250" cy="250" r="220"/></clipPath></defs>
+<g id="eclipse-scene" clip-path="url(#eclipse-clip)" visibility="hidden" pointer-events="none">
+<circle id="ink-wave" cx="250" cy="250" r="0" fill="#101615"/>
+<g id="heart-shards"></g>
+<g id="eclipse-sun" opacity="0"><circle id="corona" fill="none" stroke="#ad9562" stroke-width="1.5" opacity="0"/><circle id="sun-disk" fill="#c6a674" stroke="#d4bb91" stroke-width="1.2"/></g>
+<g id="eclipse-moon" opacity="0"><circle id="moon-disk" fill="#111918" stroke="#75847f" stroke-width="1.2"/><path id="moon-crescent" d="M5 -12A13 13 0 1 0 11 8A10 10 0 0 1 5 -12Z" fill="#9ab6ba" opacity="1"/></g>
+<text id="eclipse-label" x="250" y="350" fill="#c1b092" text-anchor="middle" font-family="Georgia,serif" font-size="18" letter-spacing="3" opacity="0">ÉCLIPSE</text><text id="eclipse-next" x="250" y="376" fill="#9eaaa2" text-anchor="middle" font-family="monospace" font-size="12" letter-spacing="1.5" opacity="0">SALLE 9 · COMING SOON</text>
+</g>
+</svg><div class="figlabel"><span>MÉDAILLON À ENGRENAGES</span><span id="counter">0 mouvement</span></div></div>
+<section class="mechanism"><details class="instructions" id="instructions"><summary>Consigne du médaillon</summary><p class="verse">« Lorsque midi sonne, chacun lève les yeux vers ce qui lui est opposé. »<span>Place le Soleil à midi (12 h) et la Lune à l’opposé. L’amoureux doré doit regarder la Lune, l’amoureux argenté le Soleil. Les quatre cadres sont fixes ; l’étoile tourne avec les astres.</span></p></details>
+<div class="controls-group"><div class="ctrl"><div><strong>Couronne céleste</strong><small>Astres +1 · Or −1</small></div><button class="twist" data-ring="0" data-dir="-1" aria-label="Couronne céleste, sens inverse">↶</button><button class="twist" data-ring="0" data-dir="1" aria-label="Couronne céleste, sens horaire">↷</button></div>
+<div class="ctrl"><div><strong>Couronne dorée</strong><small>Or +1 · Argent +1</small></div><button class="twist" data-ring="1" data-dir="-1" aria-label="Couronne dorée, sens inverse">↶</button><button class="twist" data-ring="1" data-dir="1" aria-label="Couronne dorée, sens horaire">↷</button></div>
+<div class="ctrl"><div><strong>Couronne argentée</strong><small>Argent +1 · Astres +2</small></div><button class="twist" data-ring="2" data-dir="-1" aria-label="Couronne argentée, sens inverse">↶</button><button class="twist" data-ring="2" data-dir="1" aria-label="Couronne argentée, sens horaire">↷</button></div>
+</div><button class="primary wide" id="check">Actionner le sceau</button><div id="cine-controls" hidden><button class="primary wide" id="cine-skip" hidden>Passer la cinématique</button><button class="primary wide" id="cine-replay" hidden>Rejouer l’éclipse</button></div><div class="toolrow"><button id="restart">Recommencer</button><button id="motion">Mouvement : doux</button></div><p id="status" class="status" role="status" aria-live="polite">Le médaillon attend midi.</p>
+<p class="counter"><a id="main-return" href="../" hidden>Retour au carnet de la salle</a></p><p class="counter"><a href="./etoile.html" style="color:#a9b5b4">Retour à la dernière étoile</a></p></section></div></main>
+<script>
+const $=id=>document.getElementById(id); $('instructions').open=matchMedia('(min-width:731px)').matches; const NS='http://www.w3.org/2000/svg';
+function line(parent,r1,r2,ang,color,width=1){let l=document.createElementNS(NS,'line');let a=ang*Math.PI/180;for(let [n,v] of Object.entries({x1:250+Math.sin(a)*r1,y1:250-Math.cos(a)*r1,x2:250+Math.sin(a)*r2,y2:250-Math.cos(a)*r2,stroke:color,'stroke-width':width}))l.setAttribute(n,v);$(parent).append(l)}
+for(let i=0;i<32;i++)line('fixedmarks',i%4?201:198,207,i*11.25,i%4?'#4c5447':'#9f926b');
+for(let i=0;i<8;i++){if(i!==0&&i!==4)line('skyMarks',163,181,i*45,'#766849',2);if(i!==0){line('goldMarks',114,131,i*45,'#6e5f42',2);line('silverMarks',67,84,i*45,'#506c73',2)}}
+for(let i=0;i<8;i++){let l=document.createElementNS(NS,'line');let a=i*Math.PI/4;l.setAttribute('x1',Math.cos(a)*13);l.setAttribute('y1',Math.sin(a)*13);l.setAttribute('x2',Math.cos(a)*16);l.setAttribute('y2',Math.sin(a)*16);$('sunRays').append(l)}
+const START=[2,2,2], MOVES=[[1,-1,0],[0,1,1],[2,0,1]], TARGET=[0,4,0];const resume=AstroSave.load('noon',START,7);const systemReduced=matchMedia('(prefers-reduced-motion: reduce)').matches;let state=resume.state,count=resume.count,solved=false,still=systemReduced||AstroSave.motion();$('motion').disabled=systemReduced;
+const mod=x=>(x%8+8)%8;const isSolved=s=>s.every((x,j)=>mod(x)===TARGET[j]);
+function draw(){AstroSave.save('noon',state.map(mod),count,solved);[['sky','sky-symbols','aube-star'],['gold','gold-symbols'],['silver','silver-symbols']].forEach((ids,j)=>ids.forEach(id=>$(id).style.transform='rotate('+state[j]*45+'deg)'));$('counter').textContent=count+' mouvement'+(count===1?'':'s');$('rings').setAttribute('aria-label','Astres cran '+mod(state[0])+', or cran '+mod(state[1])+', argent cran '+mod(state[2]));document.body.classList.toggle('still',still);document.body.classList.toggle('unlocked',solved);$('motion').textContent=still?'Mouvement : arrêté':'Mouvement : doux';document.querySelectorAll('.twist').forEach(b=>b.disabled=solved);$('check').disabled=solved;}
+function step(i,d){if(solved)return;state=state.map((x,j)=>x+d*MOVES[i][j]);count++;$('status').textContent='Les engrenages ont transmis le mouvement.';draw();}
+document.querySelectorAll('.twist').forEach(b=>b.addEventListener('click',()=>step(+b.dataset.ring,+b.dataset.dir)));
+$('check').addEventListener('click',()=>{if(isSolved(state)){solved=true;$('status').textContent='Midi sonne. Le jour et la nuit se reconnaissent dans leur opposé. Le serment est accompli.';}else{const n=state.filter((x,j)=>mod(x)===TARGET[j]).length;$('status').textContent=n+' couronne'+(n===1?' est alignée.':'s sont alignées.')+' Observe les repères de midi et de la Lune.';}draw();if(solved)startCine()});
+$('restart').addEventListener('click',()=>{clearCine();state=START.slice();count=0;solved=false;$('status').textContent='Le médaillon attend midi.';const rotors=document.querySelectorAll('.rotor,.seal-half,#heart');rotors.forEach(g=>g.style.transition='none');draw();void document.body.offsetWidth;rotors.forEach(g=>g.style.transition='')});
+$('motion').addEventListener('click',()=>{still=!still;AstroSave.setMotion(still);draw();if(still&&cineRunning)finishCine()});
+
+
+// A short, non-flashing finale entirely clipped to the dial.
+const CINE_END=18.0, cineHeart=$('heart').querySelector('path');
+let cineFrame=0,cineT=0,cineLast=null,cineRunning=false;
+const ease01=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)};
+const mix=(a,b,t)=>a+(b-a)*t;
+const ease=(t,a,b)=>ease01((t-a)/(b-a));
+const shards=Array.from({length:8},(_,i)=>{const p=document.createElementNS(NS,'path');p.setAttribute('d','M-3 -3L4 -1 1 4Z');p.setAttribute('fill','#c9bc9c');p.setAttribute('opacity','0');$('heart-shards').append(p);return p});
+function paintCine(t){
+ t=t/2; // The entire nine-second choreography now evolves over eighteen seconds.
+ const brighten=ease(t,0,1.65), base=[185,163,117], pale=[221,213,191];cineHeart.setAttribute('fill','rgb('+base.map((v,i)=>Math.round(mix(v,pale[i],brighten))).join(',')+')');
+ $('eclipse-scene').setAttribute('visibility','visible');
+ $('ink-wave').setAttribute('r',String(222*ease(t,1.65,4.0)));
+ const scatter=ease(t,1.65,3.8), shAlpha=ease(t,1.65,1.95)*(1-ease(t,2.1,3.8));
+ shards.forEach((g,i)=>{const a=i*Math.PI/4+0.2,r=14+scatter*(92+i*3);g.setAttribute('transform','translate('+(250+Math.cos(a)*r)+' '+(250+Math.sin(a)*r)+') rotate('+(18+i*47+scatter*35)+')');g.setAttribute('opacity',String(shAlpha*.78))});
+ const stars=ease(t,3.45,4.0), sunMove=ease(t,4.0,5.25), moonMove=ease(t,5.0,7.8);
+ $('eclipse-sun').setAttribute('opacity',String(stars));$('eclipse-sun').setAttribute('transform','translate(250 '+mix(78,250,sunMove)+')');
+ $('sun-disk').setAttribute('r',String(mix(19,38,sunMove)));
+ $('corona').setAttribute('r',String(40+4*ease(t,7.2,8.5)));$('corona').setAttribute('opacity',String(.62*ease(t,7.2,8.75)));
+ $('eclipse-moon').setAttribute('opacity',String(stars));
+ $('eclipse-moon').setAttribute('transform','translate('+(250+74*Math.sin(Math.PI*moonMove))+' '+mix(422,250,moonMove)+')');
+ const mr=mix(19,34.8,moonMove);$('moon-disk').setAttribute('r',String(mr));
+ $('moon-crescent').setAttribute('transform','scale('+(mr/19)+')');$('moon-crescent').setAttribute('opacity',String(1-ease(t,6.6,7.8)));
+ $('eclipse-label').setAttribute('opacity',String(.84*ease(t,7.8,9)));$('eclipse-next').setAttribute('opacity',String(.9*ease(t,8.35,9)));
+}
+function clearCine(){$('main-return').hidden=true;
+ if(cineFrame)cancelAnimationFrame(cineFrame);cineFrame=0;cineT=0;cineLast=null;cineRunning=false;$('eclipse-scene').setAttribute('visibility','hidden');cineHeart.setAttribute('fill','#b9a375');$('cine-controls').hidden=true;$('cine-replay').hidden=true;$('cine-skip').hidden=true;
+}
+function finishCine(){AstroSave.advance(3);$('main-return').hidden=false;
+ if(cineFrame)cancelAnimationFrame(cineFrame);cineFrame=0;cineRunning=false;cineT=CINE_END;paintCine(CINE_END);$('cine-skip').hidden=true;$('cine-replay').hidden=false;$('cine-replay').textContent='Rejouer l’éclipse';$('status').textContent='La salle 8 est accomplie. Salle 9 : L’Éclipse · Coming soon.';
+}
+function tickCine(ts){
+ if(!cineRunning)return;if(cineLast!==null)cineT+=Math.min(.06,Math.max(0,(ts-cineLast)/1000));cineLast=ts;paintCine(Math.min(CINE_END,cineT));
+ if(cineT>=CINE_END)finishCine();else cineFrame=requestAnimationFrame(tickCine);
+}
+function startCine(){
+ if(cineFrame)cancelAnimationFrame(cineFrame);cineFrame=0;cineT=0;cineLast=null;cineRunning=true;
+ $('cine-controls').hidden=false;$('cine-replay').hidden=true;$('cine-skip').hidden=false;
+ if(still){finishCine();return}paintCine(0);cineFrame=requestAnimationFrame(tickCine);
+}
+$('cine-skip').addEventListener('click',finishCine);$('cine-replay').addEventListener('click',()=>{if(solved)startCine()});document.addEventListener('visibilitychange',()=>{cineLast=null});
+
+
+solved=resume.solved&&isSolved(state);if(solved){$('cine-controls').hidden=false;$('cine-replay').hidden=false;$('cine-replay').textContent='Lancer la cinématique';$('status').textContent='Le médaillon est aligné. Lance la cinématique quand tu es prête.';if(AstroSave.phase()===3)$('main-return').hidden=false;}draw();
+</script></body></html>

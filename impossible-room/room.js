@@ -12,7 +12,8 @@
     ['05 / TRAJET', 'Les Ponts', 'Traverse chaque pont une seule fois. La salle autorise un point de départ quelconque. Les ponts existent dans les deux sens ; tu dois tous les emprunter.', 'Plan des cinq ponts · quatre îlots'],
     ['06 / COMBINAISON', 'Le Coffre des chiffres', 'Les fiches du coffre indiquent le nombre exact de chiffres bien placés et de chiffres corrects mais mal placés. Trouve trois chiffres distincts.', 'Coffre à trois molettes'],
     ['07 / EMPREINTE', 'Le Sceau du dehors', 'Chaque nombre indique la taille d’un groupe de cases jointives à remplir. Plusieurs groupes sont séparés par au moins une case vide. Reconstitue le dernier sceau.', 'Matrice du sceau · cinq par cinq'],
-    ['DOSSIER CLOS', 'Dehors.', 'La salle n’avait pas besoin que tu obéisses à toutes ses règles. Elle avait besoin que quelqu’un sache lesquelles remettre en question.', 'Issue reconnue · dehors']
+    ['08 / ASTRES', 'Le rendez-vous des astres', 'Le sceau ouvre une nouvelle chambre. Le Soleil, la Lune et deux amoureux t’attendent de l’autre côté.', 'Passage ouvert · les astres'],
+    ['DOSSIER SUSPENDU', 'L’Éclipse.', 'Les astres se sont rejoints. La neuvième salle demeure encore scellée.', 'Salle 9 · Coming soon']
   ];
   const secrets = [
     ['L’Anneau sans origine', 'Le premier cran porte les traces de six passages. Aucun n’a été gravé en premier.'],
@@ -48,7 +49,7 @@
     const saved = JSON.parse(localStorage.getItem(stores) || 'null');
     if(saved && typeof saved === 'object'){
       const inRange = (v, max) => Number.isInteger(v) && v >= 0 && v <= max;
-      for(const [k,max] of Object.entries({stage:7, ring:5, mirror:2, turns:6, attempts:999, traces:3, locks:7, slips:999,gridMask:33554431})){
+      for(const [k,max] of Object.entries({stage:8, ring:5, mirror:2, turns:6, attempts:999, traces:3, locks:7, slips:999,gridMask:33554431})){
         if(inRange(saved[k],max)) s[k]=saved[k];
       }
       for(const k of ['clutch','paused']) if(typeof saved[k]==='boolean') s[k]=saved[k];
@@ -102,7 +103,7 @@
   function show(shift=false, previous='') {
     const phase=scenes[s.stage];
     $('panel-index').textContent=phase[0]; $('panel-title').textContent=phase[1]; $('panel-copy').textContent=phase[2];
-    $('caption').textContent=phase[3]; $('plate-index').textContent=s.stage===7?'SORTIE':('0'+(s.stage+1)+' / 07');
+    $('caption').textContent=phase[3]; $('plate-index').textContent=s.stage===8?'09 · À SUIVRE':('0'+(s.stage+1)+' / 08');
     const m=$('motion');
     m.textContent=motion.matches?'Mouvement : réduit (système)':s.paused?'Mouvement : coupé':'Mouvement : normal';
     m.disabled=motion.matches; m.setAttribute('aria-pressed', String(still()));
@@ -192,8 +193,12 @@
       group(pane,[control('Vérifier le sceau','gridcheck',{primary:true}),control('Effacer la grille','gridreset'),control('Demander un indice','hint',{wide:true})]);
     }
     if(s.stage===7) {
-      panel('Sortie admise. La marge du carnet, elle, est toujours ouverte.',pane);
-      group(pane,[control('Rentrer dans la salle','again',{primary:true,wide:true})]);
+      panel('Les sept premières énigmes sont résolues. Trois épreuves composent la chambre des astres.',pane);
+      group(pane,[control('Entrer dans la salle 8','astres',{primary:true,wide:true})]);
+    }
+    if(s.stage===8){
+      panel('SALLE 9 · L’ÉCLIPSE — COMING SOON',pane);
+      group(pane,[control('Revoir la finale','replay-astro',{primary:true,wide:true})]);
     }
     const status=$('status');
     if(status.textContent!==announce) status.textContent=announce;
@@ -283,20 +288,24 @@
       else if(action==='bridgecheck'){if(usedEdges(s.route).length===5){s.stage=5;shift=true;announce='Tous les ponts ont été traversés une seule fois.';}else announce='Il reste '+(5-usedEdges(s.route).length)+' pont(s) à franchir. Si tu es bloquée, recommence depuis un autre îlot.';}
     } else if(s.stage===5) {
       if(/^digit[0-2]$/.test(action)||/^prev[0-2]$/.test(action)){let i=+action.slice(-1);s.digits[i]=(s.digits[i]+(action.startsWith('prev')?9:1))%10;announce='Molette '+(i+1)+' : '+s.digits[i]+'.';}
-      else if(action==='codecheck'){if(s.digits.every((n,i)=>n===CODE[i])){s.stage=6;shift=true;announce='La combinaison est exacte. Le dernier sceau apparaît.';}else announce=new Set(s.digits).size!==3?'Les trois chiffres doivent être distincts.':'La combinaison ne satisfait pas toutes les fiches.';}
+      else if(action==='codecheck'){if(s.digits.every((n,i)=>n===CODE[i])){s.stage=6;shift=true;announce='La combinaison est exacte. Le sceau apparaît.';}else announce=new Set(s.digits).size!==3?'Les trois chiffres doivent être distincts.':'La combinaison ne satisfait pas toutes les fiches.';}
     } else if(s.stage===6) {
       if(/^cell(?:[0-9]|1[0-9]|2[0-4])$/.test(action)){const i=+action.slice(4);s.gridMask^=1<<i;announce='Case '+(Math.floor(i/5)+1)+' / '+(i%5+1)+' modifiée.';}
       else if(action==='gridreset'){s.gridMask=0;announce='Le sceau est effacé.';}
       else if(action==='gridcheck'){
-        if(s.gridMask===TARGET){s.stage=7;shift=true;announce='Le sceau est complet. La pièce te reconnaît enfin une sortie.';}
+        if(s.gridMask===TARGET){s.stage=7;shift=true;announce='Le sceau est complet. Une chambre céleste s’ouvre.';}
         else {const wrongRows=rowClues.filter((c,r)=>runs(Array.from({length:5},(_,x)=>!!(s.gridMask&(1<<(r*5+x))))).join(',')!==c.join(',')).length;const wrongCols=colClues.filter((c,x)=>runs(Array.from({length:5},(_,r)=>!!(s.gridMask&(1<<(r*5+x))))).join(',')!==c.join(',')).length;announce='Encore '+wrongRows+' ligne(s) et '+wrongCols+' colonne(s) ne correspondent pas aux indices.';}
       }
-    } else if(action==='again'){restart();return;}
+    } else if(s.stage===7&&action==='astres'){
+      let phase=0;try{const a=JSON.parse(localStorage.getItem('fun.impossible-room.astro.v1')||'null');if(Number.isInteger(a?.phase))phase=Math.max(0,Math.min(2,a.phase));}catch{}
+      store();location.href=['./astres/','./astres/etoile.html','./astres/midi.html'][phase];return;
+    } else if(s.stage===8&&action==='replay-astro'){store();location.href='./astres/midi.html';return;}
+    else if(action==='again'){restart();return;}
     store(); show(shift,action);
   });
   function restart(){
     const keep=s.found.slice(),paused=s.paused;
-    s=blank();s.found=keep;s.paused=paused;
+    s=blank();s.found=keep;s.paused=paused;try{localStorage.removeItem('fun.impossible-room.astro.v1');}catch{}
     askReset=false;$('restart').textContent='Recommencer';
     announce='Le seuil est revenu à son état de départ. Le carnet est conservé.';
     store();show(true);
@@ -409,7 +418,7 @@
     } else if(n.open && !still()){
       n.open.setAttribute('transform','translate(0 '+(Math.sin(art.elapsed/2800)*1.8)+')');
     }
-    $('hatch').setAttribute('transform',s.stage===7?'translate('+(-Math.min(28,p[4]))+' 0)':'translate(0 0)');
+    $('hatch').setAttribute('transform',s.stage>=7?'translate('+(-Math.min(28,p[4]))+' 0)':'translate(0 0)');
   }
   function tick(t){
     art.handle=0;
@@ -419,7 +428,7 @@
     for(let i=0;i<art.pose.length;i++)art.pose[i]+=(art.target[i]-art.pose[i])*f;
     draw();
     const moving=art.pose.some((v,i)=>Math.abs(v-art.target[i])>.08);
-    if(moving||s.stage===1||s.stage===7) art.handle=requestAnimationFrame(tick);
+    if(moving||s.stage===1||s.stage>=7) art.handle=requestAnimationFrame(tick);
     else {art.pose=art.target.slice();draw();art.last=0;}
   }
   function syncArt(){
@@ -433,7 +442,7 @@
       }
     }
     if(s.stage===2)for(let i=0;i<3;i++)target[i+2]=s.locks&(1<<i)?31:0;
-    if(s.stage===7)target[4]=28;
+    if(s.stage>=7)target[4]=28;
     art.target=target;
     if(changed||still())art.pose=target.slice();
     if(art.handle)cancelAnimationFrame(art.handle);
