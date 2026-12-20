@@ -118,7 +118,7 @@
   $('journal-next').addEventListener('click',()=>showJournalPage(journalIndex+1));
   function archive() {
     $('secret-count').textContent=s.found.length+' / '+secrets.length;
-    const visible=observations.map((o,i)=>({...o,key:'observation-'+i})).filter(o=>o.stage<=Math.max(s.stage,s.journalStage));
+    const visible=observations.map((o,i)=>({...o,key:'observation-'+i}));
     $('journal-count').textContent=visible.length+' / '+observations.length+' notes';
     journalPages=[...visible,...s.found.map(id=>({key:'anomaly-'+id,ref:badge[id]+' · ANOMALIE RELEVÉE',title:secrets[id][0],body:secrets[id][1],anomaly:true}))];
     showJournalPage(Math.max(0,journalPages.findIndex(o=>o.key===journalKey)));
