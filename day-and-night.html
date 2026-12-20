@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#090a15"><title>Day And Night — une histoire de lumière</title>
+<meta name="claude:search" content="Expérience musicale vectorielle originale de quatre minutes et six tableaux : l'aube, un village isométrique, le pont au crépuscule, la forêt nocturne, la danse de deux lumières et le retour de l'aurore. Mode Strict par défaut.">
+<style>
+:root{color-scheme:dark;--text:#e5e6f4;--muted:#a3a6bf;--line:#303248;--gold:#e5b875;--blue:#8ebde2;--bg:#090a15}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,sans-serif}
+main{width:min(1060px,100%);margin:auto;padding:22px max(16px,3vw) 35px}header{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:0 0 15px}
+h1{font-size:clamp(27px,5vw,46px);font-weight:300;letter-spacing:.025em;line-height:1.07;margin:0}h1 span{color:var(--gold)}.eyebrow{font-size:13px;font-weight:600;letter-spacing:.13em;text-transform:uppercase;color:var(--muted);margin:0 0 5px}
+.meta{color:var(--muted);font-size:14px;white-space:nowrap}.stage{position:relative;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#050610}
+canvas{display:block;width:100%;height:auto;aspect-ratio:16/9}canvas:fullscreen{object-fit:contain;background:#050610;width:100vw;height:100vh}
+.cover{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;background:rgba(5,6,16,.12)}.cover[hidden]{display:none}
+.cover button{pointer-events:auto;font-size:16px;padding:13px 22px;background:#151829;border:1px solid #797b8d;color:var(--text);border-radius:999px;box-shadow:none}.cover button:hover{border-color:var(--gold)}
+.controls{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:12px}
+button,select{font:inherit;color:var(--text);background:#171a2c;border:1px solid var(--line);border-radius:7px;padding:8px 13px;cursor:pointer;min-height:44px}
+button:hover,select:hover{border-color:var(--blue)}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+#play{background:#dfb77b;color:#161724;border-color:#dfb77b;font-weight:700;min-width:100px}
+label{color:var(--muted);font-size:14px;display:flex;align-items:center;gap:8px}
+input[type=range]{accent-color:#b8a7de;min-width:70px}#volume{width:90px}
+.timeline{display:flex;gap:12px;align-items:center;margin:15px 0 10px}#seek{flex:1;cursor:pointer;min-width:0}#clock{font-variant-numeric:tabular-nums;color:var(--muted);font-size:14px}
+.chapters{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:17px}.chapters button{font-size:14px;min-height:39px;background:transparent;padding:7px 12px}.chapters button[aria-current=true]{border-color:#917eab;background:#1a1b30;color:#f1ddf9}
+footer{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted);font-size:14px}footer p{margin:0;max-width:60ch}#status{color:#d1b8df;font-size:13px;min-height:1.3em}#now{font-size:14px;color:#c5c6e0}
+@media(max-width:600px){main{padding:14px 12px 22px}header{align-items:flex-start}.meta{font-size:12px}footer{display:block}footer p+p{margin-top:7px}.controls{gap:7px}button,select{padding:7px 10px}#volume{width:70px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style></head>
+<body><main><header><div><p class="eyebrow">Une expérience musicale vectorielle</p><h1><span>Day</span> And Night</h1></div><div class="meta">4 min · 6 tableaux · V3</div></header>
+<div class="stage"><canvas id="canvas" width="960" height="540" aria-label="Paysage vectoriel, deux lumières voyagent du jour à la nuit"></canvas><div class="cover" id="cover"><button id="begin">Entrer dans l'histoire</button></div></div>
+<div class="controls"><button id="play">Lancer</button><button id="restart">Recommencer</button><button id="full">Plein écran</button><label>Confort visuel <select id="comfort"><option value="strict" selected>Strict</option><option value="reduced">Doux</option></select></label><label>Volume <input type="range" id="volume" min="0" max="1" value=".45" step=".01"></label></div>
+<div class="timeline"><input id="seek" type="range" min="0" max="240" value="0" step=".1" aria-label="Position dans le spectacle"><span id="clock">0:00 / 4:00</span></div>
+<div id="now" aria-live="off">I · L'aube</div><div class="chapters" id="chapters" aria-label="Tableaux"></div><div id="status" role="status"></div>
+<footer><p>Deux petites lumières, un même ciel. L'histoire se dessine au rythme d'une composition instrumentale originale, sans narration à l'écran.</p><p>Mode Strict par défaut : pas de pulsations ni de flashs programmés. Démarrage volontaire.</p></footer></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), cvs=$('canvas'), ctx=cvs.getContext('2d'), W=960,H=540;
+const BPM=96, BEAT=60/BPM, END=384, DURATION=END*BEAT, names=["L'aube","Le jour","Le crépuscule","La nuit","La rencontre","Le retour de l'aurore"], roman=['I','II','III','IV','V','VI'];
+const pi=Math.PI,tau=2*pi,clamp=(n,a=0,b=1)=>Math.min(b,Math.max(a,n)),mix=(a,b,t)=>a+(b-a)*t,sm=(a,b,x)=>{const t=clamp((x-a)/(b-a));return t*t*(3-2*t)}, rgb=(r,g,b)=>[r,g,b], col=(c,a=1)=>'rgba('+c.map(Math.round).join(',')+','+clamp(a)+')',blend=(a,b,t)=>a.map((v,i)=>mix(v,b[i],t));
+const gold=rgb(230,177,106),amber=rgb(198,133,103),rose=rgb(188,119,164),blue=rgb(116,173,221),moon=rgb(171,195,225),purple=rgb(129,122,195),slate=rgb(63,77,115),ink=rgb(7,8,19);
+let seed=82;function rng(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
+const stars=Array.from({length:48},()=>[30+rng()*900,28+rng()*296,.9+rng()*1.5,.20+rng()*.40]);
+const houses=Array.from({length:9},(_,i)=>({x:150+i*73,w:43+rng()*15,h:46+rng()*48,roof:17+rng()*18,y:365+(i%3)*7}));
+const trees=Array.from({length:7},(_,i)=>({x:57+i*135,y:414+(i%2)*6,h:36+rng()*35}));
+function stroke(points,c,a=1,w=1.6,close=false){if(a<=.001||points.length<2)return;ctx.beginPath();ctx.moveTo(...points[0]);points.slice(1).forEach(p=>ctx.lineTo(...p));if(close)ctx.closePath();ctx.strokeStyle=col(c,a);ctx.lineWidth=w;ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke()}
+function reveal(points,t,c,a=1,w=1.5,close=false){t=clamp(t);if(t<=0||a<=0)return;const p=close?[...points,points[0]]:points;const len=p.slice(1).map((v,i)=>Math.hypot(v[0]-p[i][0],v[1]-p[i][1]));let left=len.reduce((x,y)=>x+y,0)*t;const out=[p[0]];for(let i=0;i<len.length&&left>0;i++){const f=Math.min(1,left/Math.max(len[i],.0001));out.push([mix(p[i][0],p[i+1][0],f),mix(p[i][1],p[i+1][1],f)]);left-=len[i]}stroke(out,c,a,w)}
+function line(x1,y1,x2,y2,c,a=1,w=1.5){stroke([[x1,y1],[x2,y2]],c,a,w)}
+function ring(x,y,r,c,a=1,w=1.5,start=0,end=tau){if(r<=0||a<=0)return;ctx.beginPath();ctx.arc(x,y,r,start,end);ctx.lineWidth=w;ctx.strokeStyle=col(c,a);ctx.stroke()}
+function dot(x,y,r,c,a){ctx.beginPath();ctx.arc(x,y,r,0,tau);ctx.fillStyle=col(c,a);ctx.fill()}
+function ellipse(x,y,rx,ry,c,a=1,w=1.3,rot=0){if(a<=0||rx<=0||ry<=0)return;ctx.beginPath();ctx.ellipse(x,y,rx,ry,rot,0,tau);ctx.lineWidth=w;ctx.strokeStyle=col(c,a);ctx.stroke()}
+function diamond(x,y,r,c,a=1,w=1.6){stroke([[x,y-r],[x+r*.7,y],[x,y+r],[x-r*.7,y]],c,a,w,true)}
+function light(x,y,c,a=1){ring(x,y,8,c,a,1.3);diamond(x,y,4.4,c,a,1.5);dot(x,y,1.9,c,a*.8)}
+function mountain(points,c,a){reveal(points,1,c,a,1.2)}
+function drawSun(x,y,r,a,detail=1){ring(x,y,r,gold,a,2);ring(x,y,r*.79,gold,a*.24,1);for(let i=0;i<12;i++){const th=i*tau/12;line(x+(r+8)*Math.cos(th),y+(r+8)*Math.sin(th),x+(r+15+5*detail)*Math.cos(th),y+(r+15+5*detail)*Math.sin(th),gold,a*.7,1.5)}}
+function drawMoon(x,y,r,a){ring(x,y,r,moon,a*.66,1.6);ctx.beginPath();ctx.arc(x+r*.36,y-r*.14,r*.85,.68,4.65);ctx.strokeStyle=col(moon,a*.78);ctx.lineWidth=1.5;ctx.stroke()}
+function cloud(x,y,a){stroke([[x-41,y+3],[x-24,y-6],[x-12,y-19],[x+5,y-23],[x+21,y-11],[x+36,y-6],[x+49,y+3]],blue,a,1.2)}
+function house(h,draw,c,windowA){let {x,y,w,h:hei,roof}=h;reveal([[x,y],[x,y-hei],[x+w/2,y-hei-roof],[x+w,y-hei],[x+w,y],[x,y]],draw,c,.8,1.8);if(draw>.73){const a=sm(.73,1,draw)*windowA;for(let k=0;k<2;k++){const aX=x+9+k*(w-23);stroke([[aX,y-hei+17],[aX+10,y-hei+17],[aX+10,y-hei+28],[aX,y-hei+28]],gold,a,1.3,true)}reveal([[x+w*.43,y],[x+w*.43,y-22],[x+w*.66,y-22],[x+w*.66,y]],sm(.83,1,draw),c,.7,1.2)}}
+function tree(t,amount,c,a){const {x,y,h}=t;reveal([[x,y],[x,y-h]],amount,c,a,1.6);const n=sm(.3,1,amount);reveal([[x,y-h*.96],[x-20,y-h*.50],[x-9,y-h*.50],[x-26,y-h*.23],[x+26,y-h*.23],[x+9,y-h*.50],[x+20,y-h*.50],[x,y-h*.96]],n,c,a,1.6)}
+function bird(x,y,s,a){stroke([[x-s,y],[x-s*.45,y-s*.34],[x,y],[x+s*.43,y-s*.34],[x+s,y]],gold,a,1.35)}
+function shore(x,y,c,a,w=1.5){stroke([[0,y+12],[150,y-6],[300,y+4],[480,y],[620,y-11],[805,y+7],[960,y-2]],c,a,w)}
+function bridge(p,c,a){const pts=[[328,407],[360,400],[388,377],[427,366],[480,362],[533,366],[572,377],[600,400],[632,407]];reveal(pts,p,c,a,2);reveal(pts.map(([x,y])=>[x,y+11]),p,c,a*.65,1.4);for(let i=0;i<7;i++){const x=365+i*38,y=399-33*Math.sin((x-328)/304*pi);line(x,y,x,y+11,c,a*sm(i/8,(i+1)/8,p),1)}}
+function landscape(b,phase){
+ const daylight=sm(0,60,b)*(1-sm(160,218,b)),newDay=sm(338,384,b),day=Math.max(daylight,newDay);
+ const warm=sm(0,35,b)*(1-sm(145,205,b));let sky=blend(blue,amber,day*.58);
+ // Fixed dark background, restrained linework; never illuminate the whole screen.
+ let grad=ctx.createLinearGradient(0,0,0,H);grad.addColorStop(0,col(ink));grad.addColorStop(1,col(blend(rgb(12,13,28),rgb(27,20,29),Math.max(warm,newDay)*.45)));ctx.fillStyle=grad;ctx.fillRect(0,0,W,H);
+ const night=(1-day)*.86;for(const [x,y,r,a] of stars)dot(x,y,r,moon,a*night*sm(4,26,b));
+ const travel=clamp((b-9)/190),sx=88+784*travel,sy=345-235*Math.sin(travel*pi);drawSun(sx,sy,45,sm(0,25,b)*(1-sm(185,221,b))*.85);
+ const mo=clamp((b-168)/181),mx=76+810*mo,my=345-220*Math.sin(mo*pi);drawMoon(mx,my,35,sm(162,200,b)*(1-sm(337,377,b))*.85);
+ const base=sm(0,23,b);mountain([[0,346],[94,315],[166,239],[236,298],[312,256],[385,310],[482,272],[555,315],[633,244],[715,283],[787,233],[882,308],[960,333]],sky,base*.42);
+ mountain([[0,365],[115,332],[183,347],[266,317],[358,352],[505,332],[617,350],[754,318],[856,348],[960,340]],purple,base*.36);
+ shore(0,387,sky,base*.75);shore(0,454,blue,.36*base);shore(0,475,slate,.34*base);
+ for(let i=0;i<9;i++){let x=40+i*118;line(x,432+((i%3)*6),x+38,432+((i%3)*6),blend(blue,gold,day*.45),base*.27,1)}
+ // The village is drawn in musical order, on successive bars.
+ const city=sm(24,60,b); houses.forEach((h,i)=>house(h,sm(38+i*4,50+i*4,b),blend(blue,gold,day*.7),city*(.32+.54*(1-day))));
+ trees.forEach((t,i)=>tree(t,sm(52+i*4,66+i*4,b),blend(blue,rgb(120,174,144),day*.7),city*.65));
+ bridge(sm(110,153,b),blend(blue,gold,day*.6),.83);
+ let birds=sm(67,74,b)*(1-sm(136,151,b));for(let i=0;i<5;i++){let x=110+((b*1.6+i*70)%720),y=126+14*Math.sin(i+ b*.05);bird(x,y,11+i%2*4,birds*.65)}
+ for(let i=0;i<3;i++)cloud(130+245*i+25*Math.sin(b*.015+i),94+24*(i%2),day*.23);
+ // A golden light follows the river. Its blue companion appears at twilight.
+ const a=sm(7,18,b)*(1-sm(270,305,b)),pathX=108+342*sm(19,174,b),pathY=414-65*sm(128,176,b)+12*Math.sin(b*.035);
+ light(pathX,pathY,gold,a); const evening=sm(170,201,b)*(1-sm(270,305,b)),px=858-335*sm(182,251,b),py=414-65*sm(211,251,b)+8*Math.sin(b*.03+1);
+ light(px,py,blue,evening);
+ for(let i=0;i<7;i++){let u=i/6;const x=720-u*174,y=432-18*Math.sin(u*pi);dot(x,y,2,blue,night*sm(192+i*4,209+i*4,b)*.4)}
+ // On the bridge, the traces of the two paths become a shared line.
+ let union=sm(248,270,b);reveal([[450,349],[461,338],[480,329],[500,338],[523,349]],union,moon,.57*(1-sm(294,310,b)),1.6);
+ // Restored world: dawn after the visible meeting.
+ if(newDay>0){const t=sm(338,384,b);drawSun(478,365-170*t,39,newDay*.65);light(480-49*t,372-65*t,gold,newDay*.9);light(480+49*t,372-65*t,blue,newDay*.9)}
+}
+function encounter(b,alpha){
+ if(alpha<=0)return;ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle=col(ink,.98);ctx.fillRect(0,0,W,H);
+ const cx=480,cy=251,t=sm(260,296,b),finish=sm(306,324,b);
+ for(const [x,y,r,a] of stars)dot(x,y,r,moon,a*.29);
+ ellipse(cx,cy,236,108,blue,.28,1.2,-.28);ellipse(cx,cy,236,108,gold,.28,1.2,.28);
+ const ang=pi+(t*1.38+finish*.12)*pi; const x1=cx+Math.cos(ang)*178*(1-.46*finish),y1=cy+Math.sin(ang)*94*(1-.46*finish);
+ const x2=cx+Math.cos(ang+pi)*178*(1-.46*finish),y2=cy+Math.sin(ang+pi)*94*(1-.46*finish);
+ // Lines join into a horizon; their two identities remain distinct.
+ ring(cx,cy,41+27*t,rose,.25*t,1.4);ring(cx,cy,75+35*t,moon,.18*t,1.3);
+ line(x1,y1,x2,y2,blend(gold,blue,.5),.44*t,1.6);
+ light(x1,y1,gold,.87);light(x2,y2,blue,.87);
+ const p=sm(282,310,b);reveal([[cx-52,cy+4],[cx-23,cy+4],[cx,cy-26],[cx+23,cy+4],[cx+52,cy+4]],p,gold,.72,1.8);
+ reveal([[cx-52,cy+4],[cx-23,cy+4],[cx,cy+34],[cx+23,cy+4],[cx+52,cy+4]],p,blue,.72,1.8);
+ ctx.restore();
+}
+/* Direction artistique V2 : six cadrages autonomes, continuité par le motif des deux lumières. */
+const ice=rgb(143,205,231), honey=rgb(246,199,127), lilac=rgb(190,157,222), jade=rgb(126,199,177), coral=rgb(227,151,154), deep=rgb(13,15,32);
+function poly(points,c,alpha=.12,edge=.82,w=1.6){
+ if(!points.length)return;
+ ctx.beginPath();ctx.moveTo(...points[0]);points.slice(1).forEach(p=>ctx.lineTo(...p));ctx.closePath();
+ ctx.fillStyle=col(c,alpha);ctx.fill();ctx.strokeStyle=col(c,edge);ctx.lineWidth=w;ctx.lineJoin='round';ctx.stroke();
+}
+function curve(fn,n=70){return Array.from({length:n+1},(_,i)=>fn(i/n))}
+function trace(fn,t,c,a=1,w=1.8){reveal(curve(fn),t,c,a,w)}
+function bez(p0,p1,p2,p3){return t=>{const s=1-t;return [s*s*s*p0[0]+3*s*s*t*p1[0]+3*s*t*t*p2[0]+t*t*t*p3[0],s*s*s*p0[1]+3*s*s*t*p1[1]+3*s*t*t*p2[1]+t*t*t*p3[1]]}}
+function horizon(y,a=1){line(88,y,872,y,slate,a*.46,1.1);line(395,y,565,y,honey,a*.4,1.35)}
+function field(t,c1=deep,c2=ink){let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,col(c2));g.addColorStop(1,col(c1));ctx.fillStyle=g;ctx.fillRect(0,0,W,H)}
+function glowHalo(x,y,r,c,a){if(a<=0||r<=0)return;const g=ctx.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col(c,a*.10));g.addColorStop(1,col(c,0));ctx.fillStyle=g;ctx.fillRect(x-r,y-r,2*r,2*r)}
+function gem(x,y,c,a=1,scale=1){glowHalo(x,y,28*scale,c,a);diamond(x,y,9*scale,c,a,1.7);diamond(x,y,5*scale,c,a*.56,1.2);dot(x,y,2*scale,c,a)}
+function crescent(x,y,r,c,a=1){if(a<=0)return;let p=curve(t=>[x+r*Math.cos(.64+t*(tau-1.28)),y+r*Math.sin(.64+t*(tau-1.28))],50);
+ let top=p[0],bot=p[p.length-1],inside=curve(bez(bot,[x-r*.93,y-r*.68],[x-r*.93,y+r*.68],top),40);
+ poly([...p,...inside.slice(1)],c,.04*a,.87*a,1.9)}
+function sunDisc(x,y,r,a=1){glowHalo(x,y,r*2.7,honey,a*.55);ring(x,y,r,honey,a,2);ring(x,y,r*.84,honey,a*.28,1.0);for(let i=0;i<16;i++){let th=i*tau/16,dist=r+9,ext=i%2===0?13:7;line(x+dist*Math.cos(th),y+dist*Math.sin(th),x+(dist+ext)*Math.cos(th),y+(dist+ext)*Math.sin(th),honey,a*.75,1.5)}}
+function sparkle(x,y,c,a=1,r=3){line(x-r,y,x+r,y,c,a*.6,1);line(x,y-r,x,y+r,c,a*.6,1)}
+function lightPath(fn,t,c,a=1){let p=clamp(t),from=Math.max(0,p-.23),pts=curve(u=>fn(mix(from,p,u)),24);for(let i=1;i<pts.length;i++)stroke([pts[i-1],pts[i]],c,a*mix(.04,.64,i/pts.length),1.6);if(a>0)gem(...fn(p),c,a,1.0)}
+function starscape(a,drift=0){for(let [x,y,r,k] of stars){let xx=x+drift;dot(xx,y,r*.82,ice,a*k*.75);if(r>2.2)sparkle(xx,y,ice,a*k*.44,2.4)}}
+function birdPair(x,y,s,c,a){stroke([[x-s,y],[x-s*.48,y-s*.29],[x,y],[x+s*.48,y-s*.29],[x+s,y]],c,a,1.65)}
+// A vector mask defines a real sky/ground boundary. Light, ray and halo share it.
+function pathFill(pts,c){ctx.beginPath();ctx.moveTo(...pts[0]);pts.slice(1).forEach(p=>ctx.lineTo(...p));ctx.closePath();ctx.fillStyle=col(c);ctx.fill()}
+function clipShape(pts,fn){ctx.save();ctx.beginPath();ctx.moveTo(...pts[0]);pts.slice(1).forEach(p=>ctx.lineTo(...p));ctx.closePath();ctx.clip();fn();ctx.restore()}
+function skyMask(profile,fn){clipShape([[0,0],[W,0],...profile.slice().reverse()],fn)}
+function terrain(profile,fill,c,progress,edge){pathFill([...profile,[W,H],[0,H]],fill);reveal(profile,progress,c,edge,1.8)}
+function dawnScene(u){
+ field(u,rgb(26,22,31),rgb(7,9,20));
+ const sy=mix(415,156,sm(.05,.87,u));
+ const f1=bez([0,318],[155,292],[234,176],[363,283]),f2=bez([363,283],[480,343],[595,180],[720,249]),f3=bez([720,249],[815,294],[872,280],[960,326]);
+ let upper=[...curve(f1,33),...curve(f2,40).slice(1),...curve(f3,33).slice(1)];
+ skyMask(upper,()=>{starscape((1-sm(0,.52,u))*.7);sunDisc(480,sy,62,.95);for(let i=0;i<6;i++)birdPair(240+i*91+u*30,115+14*Math.sin(i),8+i%2*3,honey,sm(.5,.8,u)*.46)});
+ terrain(upper,rgb(13,15,32),lilac,sm(0,.38,u),.58);
+ const ridge=[[0,362],[92,334],[158,262],[221,324],[302,282],[400,349],[490,308],[586,344],[659,270],[753,329],[842,291],[960,357]];
+ terrain(ridge,rgb(17,21,34),mixColor(ice,honey,.15),sm(.13,.5,u),.62);
+ let near=curve(x=>[960*x,397-50*Math.cos((x-.51)*pi*2)-18*Math.cos(x*pi*4)],80);
+ terrain(near,rgb(20,22,33),honey,sm(.18,.62,u),.76);
+ let river=bez([480,351],[652,390],[303,445],[640,540]);trace(river,sm(.23,.72,u),ice,.7,1.8);
+ trace(t=>{let [x,y]=river(t);return [x+mix(4,78,t),y]},sm(.28,.78,u),ice,.33,1.35);
+ let path=bez([98,445],[164,376],[422,472],[478,356]);lightPath(path,sm(.22,.96,u),honey,sm(.12,.22,u));
+ for(let i=0;i<4;i++){let x=160+i*185,y=404+15*Math.cos(i);let a=sm(.35+i*.06,.51+i*.06,u);pine3(x,y,38+i%2*13,jade,a*.65)}
+ }
+function mixColor(a,b,t){return blend(a,b,t)}
+function pine3(x,y,h,c,a){if(a<=0)return;line(x,y,x,y-h*.89,c,a*.65,1.4);const pts=[[x,y-h],[x-h*.28,y-h*.54],[x-h*.14,y-h*.54],[x-h*.37,y-h*.21],[x+h*.37,y-h*.21],[x+h*.14,y-h*.54],[x+h*.28,y-h*.54]];ctx.save();ctx.globalAlpha*=Math.min(1,a*2.7);pathFill(pts,blend(deep,c,.07));stroke(pts,c,a,1.75,true);ctx.restore()}
+const iso=(x,z,y=0)=>[480+(x-z)*53,274+(x+z)*27-y];
+function isoTree(x,z,ht,a){let [px,py]=iso(x,z);line(px,py,px,py-ht*.60,jade,a,1.5);isoFace([[px,py-ht],[px-ht*.3,py-ht*.42],[px,py-ht*.23],[px+ht*.3,py-ht*.42]],jade,.07,a,1.6)}
+function isoFace(pts,c,t,a,w){ctx.beginPath();ctx.moveTo(...pts[0]);pts.slice(1).forEach(p=>ctx.lineTo(...p));ctx.closePath();ctx.fillStyle=col(blend(deep,c,t),a);ctx.fill();stroke(pts,c,a*.84,w,true)}
+function isoHouse(x,z,w,d,h,c,a){if(a<=0)return;let p=iso(x,z),q=iso(x+w,z),r=iso(x+w,z+d),s=iso(x,z+d),P=iso(x,z,h),Q=iso(x+w,z,h),R=iso(x+w,z+d,h),S=iso(x,z+d,h),ridge1=iso(x+w*.5,z,h+22),ridge2=iso(x+w*.5,z+d,h+22);
+ isoFace([s,r,R,S],c,.09,a,1.75);isoFace([r,q,Q,R],c,.055,a,1.6);
+ isoFace([S,R,ridge2],honey,.09,a,1.6);isoFace([R,Q,ridge1,ridge2],honey,.13,a,1.7);
+ for(let i=0;i<2;i++){let t=.22+i*.43,xa=mix(s[0],r[0],t),ya=mix(s[1],r[1],t)-h*.56;stroke([[xa-4,ya],[xa+4,ya+4],[xa+4,ya+13],[xa-4,ya+9]],honey,a*.74,1.15,true)}
+}
+function gardenScene(u){
+ field(u,rgb(17,25,33),rgb(7,11,19));ctx.save();ctx.translate(480,276);let k=mix(.96,1.09,sm(.05,.93,u));ctx.scale(k,k);ctx.translate(-480,-276);
+ const ground=[iso(-4,-4),iso(4,-4),iso(4,4),iso(-4,4)];poly(ground,jade,.025,.5,1.65);
+ for(let i=-3;i<=3;i++){reveal([iso(i,-4),iso(i,4)],sm(.02,.23,u),slate,.46,1);reveal([iso(-4,i),iso(4,i)],sm(.02,.23,u),slate,.46,1)}
+ // The square is organized around a small circular fountain, in isometric projection.
+ ellipse(480,273,102,49,ice,sm(.06,.31,u)*.83,1.95);ellipse(480,273,81,39,ice,sm(.10,.35,u)*.5,1.25);
+ const waterT=sm(.2,.48,u);line(480,273,480,239,ice,.61*waterT,1.5);for(let i=0;i<4;i++){let k=i*pi/2;trace(t=>[480+43*t*Math.cos(k),240+28*t*t+12*Math.sin(k)*t],waterT,ice,.6,1.4)}
+ const blocks=[[-3.4,-3.3,1.00,.92,47],[-1.95,-3.4,1.05,.96,66],[-.4,-3.3,1.05,.92,45],[1.45,-3.20,1.05,1,69],[2.75,-1.7,.95,.9,45],[-3.25,.25,1.0,.95,68],[-3.28,1.72,.92,.9,44],[1.7,2.0,.95,.95,47]];
+ const queue=[];
+ blocks.sort((a,b)=>(a[0]+a[1])-(b[0]+b[1])).forEach((h,i)=>queue.push({z:h[0]+h[1]+h[2]+h[3],draw:()=>isoHouse(...h,i%2?jade:honey,sm(.17+i*.055,.23+i*.055,u))}));
+ [[-3,-.6],[-1,2.7],[1,3.2],[3,1.1],[-2.8,-1.2],[2.1,-.8]].forEach((a,i)=>queue.push({z:a[0]+a[1],draw:()=>isoTree(a[0],a[1],39+(i%3)*7,sm(.45+i*.042,.57+i*.042,u))}));
+ for(let i=0;i<3;i++){const x=-1.85+i*.62,z=1.1,a=sm(.48+i*.05,.66+i*.05,u);queue.push({z:x+z+.6,draw:()=>{poly([iso(x,z),iso(x+.43,z),iso(x+.43,z+.6),iso(x,z+.6)],jade,.07*a,.69*a,1.3);let p=iso(x+.21,z+.28,3);diamond(p[0],p[1],3.5,coral,a,1.2)}})}
+ queue.sort((a,b)=>a.z-b.z).forEach(o=>o.draw());
+ let path=t=>{let a=-1.6+t*tau*.75;return [480+132*Math.cos(a),275+65*Math.sin(a)-6]};lightPath(path,sm(.33,.99,u),honey,sm(.3,.4,u));
+ ctx.restore();
+}
+function arch(fn,p,c,a,w){reveal(curve(fn,70),p,c,a,w)}
+function duskScene(u){
+ field(u,rgb(30,18,32),rgb(9,9,23));
+ const bankL=curve(bez([0,345],[111,322],[150,353],[305,353]),35),bankR=curve(bez([655,353],[804,350],[816,322],[960,346]),35);
+ const profile=[...bankL,[655,353],...bankR.slice(1)];
+ const water=[[305,353],[655,353],[789,540],[169,540]];
+ // Draw celestial bodies strictly inside the sky; even their halos cannot leak below.
+ skyMask(profile,()=>{starscape(sm(.45,.98,u)*.72);sunDisc(235,152+276*sm(.08,.98,u),48,1);crescent(732,398-253*sm(.06,.94,u),44,ice,1)});
+ pathFill([...bankL,[169,540],[0,540]],rgb(20,18,33));pathFill([...bankR,[960,540],[789,540]],rgb(20,18,33));pathFill(water,rgb(14,15,31));
+ stroke(bankL,lilac,.67,1.9);stroke(bankR,lilac,.67,1.9);
+ stroke([[305,353],[169,540]],ice,.33,1.3);stroke([[655,353],[789,540]],ice,.33,1.3);
+ // Reflections are restricted to water and are drawn BEHIND the bridge and lamps.
+ clipShape(water,()=>{const ref=curve(t=>[315+330*t,423+51*Math.sin(pi*t)],50);stroke(ref,ice,.21,1.4);
+ for(let i=0;i<7;i++){let y=430+i*13, dx=25*Math.sin(i*.8+u*.85);line(220+dx,y,415-dx*.4,y,coral,.25,1.2);line(540+dx*.7,y,741-dx,y,ice,.23,1.2)}});
+ const deck=curve(t=>[295+370*t,342-52*Math.sin(pi*t)],66);reveal(deck,sm(.03,.34,u),honey,.91,2.5);
+ const low=curve(t=>[295+370*t,358-52*Math.sin(pi*t)],66);
+ const dProg=sm(.03,.34,u),loProg=sm(.09,.37,u),n=Math.max(2,Math.floor(Math.min(dProg,loProg)*deck.length));if(dProg>.03){pathFill([...deck.slice(0,n),...low.slice(0,n).reverse()],rgb(24,22,39));reveal(deck,dProg,honey,.91,2.5)}reveal(low,loProg,lilac,.8,1.8);
+ arch(t=>[315+330*t,406-104*Math.sin(pi*t)],sm(.16,.53,u),ice,.73,1.8);
+ for(let i=0;i<11;i++){let t=i/10,x=295+370*t,y=342-52*Math.sin(pi*t),a=sm(.18+i*.02,.26+i*.02,u);line(x,y,x,y-18,lilac,.74*a,1.5);if(i<10){let q=(i+1)/10;line(x,y-18,295+370*q,324-52*Math.sin(pi*q),lilac,.72*a,1.6)}}
+ for(let i=0;i<4;i++){let x=120+(i%2)*95+(i>=2?504:0),y=345;line(x,y,x,y-78,lilac,.62,1.6);isoFace([[x-10,y-78],[x,y-89],[x+10,y-78],[x+6,y-68],[x-6,y-68]],honey,.11,1,1.5);glowHalo(x,y-77,25,honey,.6)}
+
+ let p1=t=>[295+185*t,335-52*Math.sin(t*pi/2)],p2=t=>[665-185*t,335-52*Math.sin(t*pi/2)];
+ lightPath(p1,sm(.18,.96,u),honey,1);lightPath(p2,sm(.36,.96,u),ice,sm(.18,.32,u));
+}
+function forestScene(u){
+ field(u,rgb(12,21,35),rgb(6,9,22));starscape(.83);
+ crescent(480,132,50,ice,.88);glowHalo(480,132,124,ice,.55);
+ // The forest floor and constellation are background layers.
+ const left=bez([465,292],[430,335],[292,403],[165,540]),right=bez([495,292],[534,335],[670,403],[806,540]);
+ pathFill([...curve(left),...curve(right).reverse()],rgb(12,18,31));
+ trace(left,1,ice,.54,1.8);trace(right,1,ice,.54,1.8);
+ for(let i=0;i<6;i++){let t=(i+1)/7,p=left(t),q=right(t);line(p[0],p[1],q[0],q[1],slate,.18,1)}
+ const constellation=[[286,152],[345,106],[396,136],[480,78],[551,131],[612,98],[677,155]];
+ // Keep stars and constellation behind the lunar silhouette.
+ ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.arc(480,132,52,0,tau,true);ctx.clip('evenodd');
+ reveal(constellation,sm(.25,.87,u),ice,.7,1.3);constellation.forEach(([x,y],i)=>{let a=sm(.22+i*.075,.32+i*.075,u);dot(x,y,2.1,ice,a*.88)});ctx.restore();
+ // Successive distant-to-near tiers; each pine is an opaque silhouette.
+ for(let layer=0;layer<3;layer++){let baseY=360+layer*55,sz=[72,111,172][layer],c=[slate,ice,jade][layer],a=[.30,.46,.70][layer];
+  for(let i=0;i<(layer===2?3:4);i++){let x=39+i*(layer===2?116:99)+layer*7;pine3(x,baseY+(i%2)*20,sz+(i%3)*12,c,a);pine3(W-x,baseY+(i%2)*20,sz+(i%3)*10,c,a)}
+ }
+ let path1=bez([302,520],[378,455],[456,351],[480,292]),path2=bez([658,520],[580,453],[498,351],[480,292]);
+ lightPath(path1,sm(.04,.92,u),honey,1);lightPath(path2,sm(.11,.92,u),ice,1);
+ for(let i=0;i<9;i++){let t=i/9,x=370+220*t,y=440-82*Math.sin(t*pi);dot(x,y,1.7,lilac,sm(.22+i*.03,.34+i*.03,u)*.64)}
+}
+function danceScene(u){
+ field(u,rgb(10,11,27),rgb(6,7,18));starscape(.32);const cx=480,cy=265;
+ ellipse(cx,cy,254,144,lilac,.26,1.15,-.29);ellipse(cx,cy,254,144,ice,.24,1.15,.29);
+ ring(cx,cy,118,lilac,.28,1.3);ring(cx,cy,152,slate,.48,1.0);
+ for(let i=0;i<12;i++){let a=i*tau/12;line(cx+151*Math.cos(a),cy+151*Math.sin(a),cx+159*Math.cos(a),cy+159*Math.sin(a),lilac,.38,1.05)}
+ let flower=t=>{let a=t*tau,r=53+31*Math.cos(6*a);return[cx+r*Math.cos(a),cy+r*Math.sin(a)]};
+ trace(flower,sm(.08,.7,u),lilac,.82,1.7); 
+ let orbit=(t,off)=>{let a=off+2*tau*t;let r=mix(225,126,sm(.02,1,t));return[cx+r*Math.cos(a),cy+(.61*r)*Math.sin(a)]};
+ let tt=sm(.02,.86,u),p1=t=>orbit(t,pi),p2=t=>orbit(t,0);
+ lightPath(p1,tt,honey,.94);lightPath(p2,tt,ice,.94);
+ let p=p1(tt),q=p2(tt);ctx.save();ctx.beginPath();ctx.rect(0,0,W,H);ctx.arc(cx,cy,88,0,tau,true);ctx.clip('evenodd');line(p[0],p[1],q[0],q[1],lilac,.19,1);ctx.restore();
+ // The inner symbol appears only once, stroke by stroke; the two lights remain identifiable.
+ let t=sm(.60,.97,u);trace(a=>[cx+45*Math.cos(a*tau),cy+45*Math.sin(a*tau)],t,honey,.77,1.45);
+ trace(a=>[cx+33*Math.cos(-a*tau),cy+33*Math.sin(-a*tau)],t,ice,.78,1.5);
+ diamond(cx,cy,12,ice,t,.9);glowHalo(cx,cy,105,lilac,t*.57);
+}
+function finaleScene(u){
+ field(u,rgb(25,21,37),rgb(8,10,24));starscape(.44*(1-sm(.2,.88,u)));
+ let k=sm(.13,.83,u);
+ sunDisc(375,235-91*k,48,.9);crescent(585,175-46*k,38,ice,.83);
+ // The world below becomes a circular island, recalling both the fountain and the orbit.
+ ctx.beginPath();ctx.ellipse(480,399,288,85,0,0,tau);ctx.fillStyle=col(rgb(16,23,36));ctx.fill();ellipse(480,399,288,85,ice,.49,1.65);ellipse(480,399,251,68,jade,.48,1.4);
+ const city=[[-3,-1.4,.80,.80,42],[-1.6,-2,.80,.80,59],[0,-2.05,.80,.76,47],[1.8,-1.7,.78,.76,63],[-2.3,.5,.80,.80,44],[1.50,-.05,.80,.80,40]];
+ const objects=[];
+ city.forEach((p,i)=>objects.push({z:iso(p[0]+p[2],p[1]+p[3])[1]+122,draw:()=>{ctx.save();ctx.translate(0,122);isoHouse(...p,i%2?jade:honey,sm(.08+i*.06,.43+i*.06,u));ctx.restore()}}));
+ for(let i=0;i<4;i++){let x=290+i*124,y=418+16*(i%2);objects.push({z:y,draw:()=>pine3(x,y,35+i%2*8,jade,sm(.21+i*.08,.55+i*.08,u)*.76)})}
+ objects.sort((a,b)=>a.z-b.z).forEach(o=>o.draw());
+ let p1=bez([180,250],[235,353],[385,373],[459,383]),p2=bez([780,250],[725,353],[575,373],[501,383]);
+ lightPath(p1,sm(.1,.86,u),honey,.92);lightPath(p2,sm(.1,.86,u),ice,.92);
+ let s=sm(.67,.94,u);diamond(480,383,17,lilac,s,.95);ring(480,383,25,lilac,.56*s,1.4);
+ // Final still: gentle aurora crown, no flash. 
+ trace(t=>[480+205*Math.cos(pi+pi*t),245+55*Math.sin(pi+pi*t)],sm(.65,1,u),lilac,.55,1.5);
+}
+const scenes=[dawnScene,gardenScene,duskScene,forestScene,danceScene,finaleScene];
+function render(b){
+ b=clamp(b,0,END);let i=Math.min(5,Math.floor(b/64)),u=clamp((b-i*64)/64);
+ ctx.globalAlpha=1;scenes[i](u);
+ // Crossfade the previous view over the opening of the next. Slow full-scene changes.
+ if(i>0&&u<.12){ctx.save();ctx.globalAlpha=1-sm(0,.12,u);scenes[i-1](1);ctx.restore()}
+ if(i===0&&u<.12){let a=1-sm(0,.12,u);ctx.save();ctx.globalAlpha=a;field(u,deep,ink);starscape(.64);ellipse(480,265,280,112,ice,.29,1.4,-.23);ellipse(480,265,280,112,honey,.3,1.4,.23);sunDisc(305,223,60,.94);crescent(655,300,48,ice,.95);line(384,265,579,265,lilac,.4,1.3);ctx.restore()}
+ // The soft setting changes only the slow motion of a little guide ring, never brightness.
+ if($('comfort').value==='reduced'&&b>12&&b<370){const x=480+75*Math.sin(tau*b/16);ring(x,510,2.5,moon,.20,1.3)}
+}
+
+
+const chords=[[62,66,69,73],[59,62,66,69],[55,59,62,66],[57,61,64,69],[64,67,71,74],[54,57,61,64],[55,59,62,69],[57,62,64,69]];
+// An original eight-bar phrase. Night inverts the phrase; dawn returns in harmony.
+const melody=[
+ [[0,69,1.6],[2,71,.7],[3,69,.9]],[[0,66,1.8],[2,64,.8],[3,66,.85]],[[0,67,1.5],[1.5,69,.8],[2.5,71,1.2]],[[0,73,2.5],[3,69,.7]],
+ [[0,71,1.5],[2,69,.75],[3,67,.85]],[[0,66,1.4],[2,69,1.6]],[[0,74,1.8],[2,73,.8],[3,71,.85]],[[0,69,2.8]]];
+const themeDay=[
+ [[0,69,.65],[1,74,.65],[2,76,.7],[3,74,.7]],[[0,73,.8],[1,69,.8],[2,66,1.5]],
+ [[0,67,.7],[1,71,.7],[2,74,.8],[3,76,.8]],[[0,76,1.45],[2,73,.8],[3,69,.8]],
+ [[0,71,.75],[1,76,.75],[2,79,1.7]],[[0,78,.82],[1,76,.8],[2,73,1.45]],
+ [[0,74,.8],[1,71,.8],[2,67,.8],[3,69,.8]],[[0,73,1.4],[2,69,1.45]]];
+const themeDusk=[
+ [[0,74,2.1],[2.5,73,1.0]],[[0,71,1.5],[2,69,1.4]],[[0,67,2.1],[2.5,66,1.1]],[[0,64,3.0]],
+ [[0,66,1.5],[2,69,1.4]],[[0,69,2.2],[3,67,.75]],[[0,67,1.2],[1.5,66,1.6]],[[0,64,2.5],[3,61,.7]]];
+const themeNight=[
+ [[0,66,2.7]],[[0,64,1.7],[2,62,1.2]],[[0,67,2.8]],[[0,66,2.0],[2.5,64,.85]],
+ [[0,62,1.8],[2,66,1.3]],[[0,69,2.8]],[[0,67,1.7],[2,66,1.4]],[[0,64,3.0]]];
+const themeDance=[
+ [[0,69,.8],[1,71,.8],[2,74,1.45]],[[0,76,1.1],[1.5,74,.8],[2.5,71,1.0]],[[0,67,1.4],[2,69,.8],[3,71,.8]],[[0,73,2.3],[3,76,.7]],
+ [[0,79,1.4],[2,76,1.3]],[[0,74,.8],[1,73,.8],[2,69,1.4]],[[0,71,.9],[1,69,.8],[2,67,1.4]],[[0,66,2.25],[3,64,.7]]];
+const themeFinal=[
+ [[0,69,1.65],[2,74,1.35]],[[0,73,1.5],[2,69,1.6]],[[0,67,1.7],[2,71,1.4]],[[0,76,2.4],[3,73,.7]],
+ [[0,71,1.5],[2,69,1.45]],[[0,66,1.8],[2,69,1.5]],[[0,74,1.8],[2,73,1.4]],[[0,62,3.4]]];
+const THEMES=[melody,themeDay,themeDusk,themeNight,themeDance,themeFinal];
+const MAPS=[[0,1,2,3,4,5,6,7],[0,1,2,3,4,5,6,3],[1,2,4,5,1,6,4,3],[1,4,2,5,1,6,3,5],[0,4,2,3,1,5,6,7],[0,1,2,3,4,5,6,0]];
+let ac=null,master=null,nodes=new Set(),playing=false,anchorTime=0,anchorBeat=0,current=0,next=0,timer=null,dragging=false,engine=0;
+function freq(n){return 440*Math.pow(2,(n-69)/12)}
+function addVoice(t,n,d,amp,type='sine',attack=.015,release=.18){if(!ac||t<ac.currentTime-.05)return;const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=freq(n);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,amp),t+attack);g.gain.exponentialRampToValueAtTime(.0001,t+Math.max(attack+.015,d)+release);o.connect(g);g.connect(master);o.start(t);o.stop(t+Math.max(attack+.015,d)+release+.025);nodes.add(o);o.onended=()=>{nodes.delete(o);try{o.disconnect();g.disconnect()}catch(e){}}}
+function at(step){
+ const b=step/4,bar=Math.floor(b/4),phase=Math.min(5,Math.floor(b/64)),loc=(step%16)/4,t=anchorTime+(b-anchorBeat)*BEAT;
+ const night=phase===3;const chord=chords[MAPS[phase][bar%8]],fade=Math.min(1,.38+b/8,(END-b)/7+.04),strength=clamp(fade,.04,1);
+ if(loc===0){addVoice(t,chord[0]-24,BEAT*3.6,.063*strength,'sine',.16,.5);for(let i=1;i<chord.length;i++)addVoice(t,chord[i]-12,BEAT*3.7,.015*strength,'sine',.34,.5)}
+ const arp=[0,2,1,3,2,1,3,2],stepIn=step%16;
+ if(stepIn%2===0&&phase!==0&&phase!==5){let v=chord[arp[stepIn/2]]+(phase===1?12:0);addVoice(t,v,BEAT*.33,(night?.023:.035)*strength,'triangle',.012,.23)}
+ const phrase=THEMES[phase][bar%8];for(const [o,n,d] of phrase){if(loc!==o)continue;let note=n;if(night&&bar%2===0)note-=12;
+ addVoice(t,note,d*BEAT*.86,.062*strength,'triangle',.026,.34);
+ if(phase===4||phase===5)addVoice(t,chord[(bar+Math.floor(o))%chord.length],Math.max(.15,d*BEAT*.72),.023*strength,'sine',.055,.3)}
+ if(phase===4&&loc===1.5)addVoice(t,chord[1]+12,BEAT*.95,.023*strength,'sine',.025,.30);
+ if(phase===1&&loc===2)addVoice(t,chord[2]-12,BEAT*.7,.035*strength,'triangle',.04,.18);
+ if(phase===2&&loc===3.5)addVoice(t,chord[3],BEAT*.46,.027*strength,'sine',.045,.22);
+}
+function getBeat(){return playing&&ac?clamp(anchorBeat+(Math.max(0,ac.currentTime-anchorTime))/BEAT,0,END):current}
+function silence(){if(timer){clearInterval(timer);timer=null}for(const o of nodes){try{o.stop()}catch(e){}}nodes.clear()}
+function pump(){if(!playing||!ac)return;let until=Math.min(END*4,Math.floor((anchorBeat+(ac.currentTime+1-anchorTime)/BEAT)*4));while(next<=until&&next<END*4){at(next);next++}}
+function pause(){engine++;current=getBeat();playing=false;silence();$('play').textContent=current>=END?'Relancer':'Reprendre';$('cover').hidden=true}
+async function start(from=current){const token=++engine;silence();playing=false;current=clamp(from,0,END);if(current>=END)current=0;try{if(!ac){const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)throw Error('Web Audio non disponible');ac=new Audio();master=ac.createGain();master.gain.value=Number($('volume').value)*.58;master.connect(ac.destination)}await ac.resume();if(token!==engine)return;anchorBeat=current;anchorTime=ac.currentTime+.09;next=Math.ceil(anchorBeat*4-1e-8);playing=true;pump();timer=setInterval(pump,70);$('play').textContent='Pause';$('cover').hidden=true;$('status').textContent=''}catch(e){if(token===engine)$('status').textContent='Le son n’a pas pu démarrer : '+e.message}}
+function seek(b){let was=playing;engine++;playing=false;silence();current=clamp(b,0,END);$('cover').hidden=true;if(was&&current<END)start(current);else $('play').textContent=current>=END?'Relancer':'Reprendre';update()}
+function toggle(){if(playing)pause();else start()}
+function format(s){s=Math.floor(s+1e-6);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function update(){const b=getBeat();if(playing&&b>=END){pause();current=END}const phase=Math.min(5,Math.floor(b/64));if(!dragging)$('seek').value=String(b*BEAT);$('clock').textContent=format(b*BEAT)+' / 4:00';$('now').textContent=roman[phase]+' · '+names[phase];for(let i=0;i<6;i++)chapterBtns[i].setAttribute('aria-current',String(i===phase));render(b)}
+const chapterBtns=names.map((n,i)=>{const btn=document.createElement('button');btn.textContent=n;btn.addEventListener('click',()=>seek(i*64));$('chapters').appendChild(btn);return btn});
+$('begin').onclick=()=>start(0);$('play').onclick=toggle;$('restart').onclick=()=>{if(playing)start(0);else seek(0)};
+$('seek').addEventListener('input',e=>{dragging=true;const b=Number(e.target.value)/BEAT;render(b);$('clock').textContent=format(b*BEAT)+' / 4:00'});$('seek').addEventListener('change',e=>{dragging=false;seek(Number(e.target.value)/BEAT)});
+$('volume').oninput=()=>{if(master)master.gain.setTargetAtTime(Number($('volume').value)*.58,ac.currentTime,.05)};
+$('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await cvs.requestFullscreen()}catch{$('status').textContent='Le plein écran n’est pas disponible sur cet appareil.'}};
+document.addEventListener('keydown',e=>{if(['BUTTON','INPUT','SELECT'].includes(document.activeElement?.tagName))return;if(e.code==='Space'){e.preventDefault();toggle()}if(e.key==='f')$('full').click()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing)pause()});
+function frame(){if(!dragging)update();requestAnimationFrame(frame)}render(0);requestAnimationFrame(frame);
+</script>
+</body></html>
