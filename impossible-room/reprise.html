@@ -6,13 +6,14 @@
     const token = location.hash.slice(1);
     if (!/^[A-Za-z0-9_-]{32}$/.test(token)) throw new Error('invalid');
     const digest = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token))),b=>b.toString(16).padStart(2,'0')).join('');
-    if (digest !== 'e512e28e22a0c1046d9d96d175fb685c87798bed1f6989f8ad622a9ef7b444bb') throw new Error('invalid');
+    const target = {'e512e28e22a0c1046d9d96d175fb685c87798bed1f6989f8ad622a9ef7b444bb':3,'2dd3f8545115147e52cd754714c99bb247ea30d51ef8124267ff1dcb90a9db1c':4}[digest];
+    if (!Number.isInteger(target)) throw new Error('invalid');
     const key = 'fun.impossible-room.v1';
     let saved = {};
     try { saved = JSON.parse(localStorage.getItem(key) || '{}'); } catch {}
     if (!saved || typeof saved !== 'object' || Array.isArray(saved)) saved = {};
-    const stage = Number.isInteger(saved.stage) && saved.stage >= 0 && saved.stage <= 7 ? saved.stage : 0;
-    saved.stage = Math.max(3,stage);
+    const stage = Number.isInteger(saved.stage) && saved.stage >= 0 && saved.stage <= 8 ? saved.stage : 0;
+    saved.stage = Math.max(target,stage);
     localStorage.setItem(key,JSON.stringify(saved));
     location.replace('./');
   } catch {
