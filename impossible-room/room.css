@@ -80,3 +80,16 @@ footer{border:0;min-height:72px;margin-top:8px}
 .nonogram .nonogram-cell[aria-pressed=true]{background:#536c5b;border-color:#aec6b2;border-style:solid;color:#fff4db}
 @media(max-width:800px){.progress ol{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:420px){.progress ol{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.progress li{padding:6px;min-height:43px}.nonogram{gap:3px}.nonogram .nonogram-cell{min-height:36px}}
+
+/* Carnet : des notes d'observation distinctes des anomalies à découvrir. */
+.archive summary{overflow-wrap:anywhere}
+.archive-section{padding:10px 15px 14px;border-top:1px solid var(--line)}
+.archive-section h3{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:2px 0 8px;color:var(--gold);font:600 .84rem/1.5 var(--mono);letter-spacing:.025em}
+.archive-section h3 span{color:var(--mute);font-size:.76rem;white-space:nowrap}
+.archive-intro{font-size:.84rem;color:var(--mute);margin:0 0 14px}
+#journal{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px}
+.observation{padding:14px 15px;background:#1c211e;border:1px solid #48554a;border-left:2px solid #9a8b6c;min-width:0}
+.entry-ref{display:block;color:var(--mute);font:600 .68rem/1.5 var(--mono);letter-spacing:.09em}
+.observation h4{font:400 1.15rem/1.3 var(--serif);color:var(--gold);margin:5px 0 9px}
+.observation p{margin:0;color:var(--body);font-size:.91rem;line-height:1.55;overflow-wrap:anywhere}
+.archive #finds{padding:0}

@@ -6,8 +6,8 @@
 <meta name="theme-color" content="#181c1b">
 <meta name="description" content="Une chambre expérimentale en huit actes, où même les règles peuvent être mises à l'épreuve.">
 <title>The Impossible Room · FUN</title>
-<link rel="stylesheet" href="room.css?v=eight-acts">
-<script src="room.js?v=eight-acts" defer></script>
+<link rel="stylesheet" href="room.css?v=observation-notes">
+<script src="room.js?v=observation-notes" defer></script>
 </head>
 <body>
 <a class="skip" href="#commandes">Aller aux commandes</a>
@@ -67,7 +67,15 @@
 </div>
 <details class="archive">
 <summary> Carnet des anomalies <span id="secret-count"></span></summary>
+<section class="archive-section" aria-labelledby="observations-title">
+<h3 id="observations-title">Journal d’observation <span id="journal-count"></span></h3>
+<p class="archive-intro">Fragments du dossier N° 01. Les nouvelles observations apparaissent au fil du parcours.</p>
+<div id="journal"></div>
+</section>
+<section class="archive-section" aria-labelledby="finds-title">
+<h3 id="finds-title">Anomalies relevées</h3>
 <div id="finds"></div>
+</section>
 </details>
 <noscript><p>Cette pièce a besoin de JavaScript. Le reste de FUN est toujours accessible via le lien ci-dessus.</p></noscript>
 </main>

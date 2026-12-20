@@ -21,6 +21,13 @@
     ['Le Plancher témoin', 'Une rayure suit le contour de la salle et revient exactement sous le pied qui l’a commencée.']
   ];
   const badge = ['Ⅰ', 'Ⅱ', 'Ⅲ'];
+  const observations = [
+    {stage:0, ref:'01 · PROTOCOLE', title:'À la personne qui entre', body:'Ne te fie pas à la numérotation des salles. Nous avons mesuré la distance jusqu’à la sortie plusieurs fois. Chaque relevé était exact ; aucun n’était identique au précédent.'},
+    {stage:1, ref:'02 · RELEVÉ', title:'Une mesure de trop', body:'Le mécanisme garde en mémoire un geste après que son effet a disparu. Le cuivre n’en porte aucune trace. Le papier, lui, s’en souvient.'},
+    {stage:3, ref:'03 · CORRESPONDANCE', title:'Le rapport manquant', body:'Trois anomalies figurent dans les archives. Elles ne sont pas nécessaires pour franchir les portes. Quelqu’un a pourtant demandé que l’on conserve chacune d’elles, sans en préciser la raison.'},
+    {stage:7, ref:'04 · INTERVALLE', title:'Les deux horloges', body:'L’une indique l’heure de la salle. L’autre semble mesurer le temps écoulé depuis le dernier passage. À certains instants, leurs aiguilles se rejoignent. Le relevé suivant a été arraché.'},
+    {stage:8, ref:'05 · NOTE NON CLASSÉE', title:'En marge du protocole', body:'Il existe une position que l’on ne demande à personne de chercher. Elle n’ouvre pas la porte. Pourtant, le mécanisme la reconnaît. Si un jour la pièce réagit sans te laisser passer, observe ce qui change ailleurs. N’efface pas ton geste trop vite.'}
+  ];
   const hints = [
     'Règle d’abord le cuivre. Le miroir te laisse ensuite déplacer le reflet sans bouger le cuivre.',
     'À partir de A, suis ce que chaque plaque impose à la suivante. Vérifie aussi l’hypothèse opposée.',
@@ -43,13 +50,13 @@
   const rowClues=Array.from({length:5},(_,r)=>runs(Array.from({length:5},(_,c)=>!!(TARGET&(1<<(r*5+c))))));
   const colClues=Array.from({length:5},(_,c)=>runs(Array.from({length:5},(_,r)=>!!(TARGET&(1<<(r*5+c))))));
   const pans=()=>[1,2].map(p=>WEIGHTS.reduce((n,w,i)=>n+(s.pans[i]===p?w:0),0));
-  const blank = () => ({stage:0, ring:0, mirror:0, turns:0, vote:[0,0,0], attempts:0, masks:[], traces:0, locks:0, clutch:false, cycle:[], slips:0, found:[], paused:false,pans:[0,0,0,0,0],route:[],digits:[0,0,0],gridMask:0});
+  const blank = () => ({stage:0, ring:0, mirror:0, turns:0, vote:[0,0,0], attempts:0, masks:[], traces:0, locks:0, clutch:false, cycle:[], slips:0, found:[], journalStage:0, paused:false,pans:[0,0,0,0,0],route:[],digits:[0,0,0],gridMask:0});
   let s = blank();
   try {
     const saved = JSON.parse(localStorage.getItem(stores) || 'null');
     if(saved && typeof saved === 'object'){
       const inRange = (v, max) => Number.isInteger(v) && v >= 0 && v <= max;
-      for(const [k,max] of Object.entries({stage:8, ring:5, mirror:2, turns:6, attempts:999, traces:3, locks:7, slips:999,gridMask:33554431})){
+      for(const [k,max] of Object.entries({stage:8,journalStage:8, ring:5, mirror:2, turns:6, attempts:999, traces:3, locks:7, slips:999,gridMask:33554431})){
         if(inRange(saved[k],max)) s[k]=saved[k];
       }
       for(const k of ['clutch','paused']) if(typeof saved[k]==='boolean') s[k]=saved[k];
@@ -62,7 +69,7 @@
       }
     }
   } catch { /* La salle fonctionne aussi sans stockage. */ }
-  const store = () => { try { localStorage.setItem(stores,JSON.stringify(s)); } catch { /* navigation privée */ } };
+  const store = () => { s.journalStage=Math.max(s.journalStage,s.stage); try { localStorage.setItem(stores,JSON.stringify(s)); } catch { /* navigation privée */ } };
   const lower = () => (s.ring + 1 + 2*s.mirror) % 6;
   const aligned = () => s.ring===4 && lower()===1;
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -94,6 +101,14 @@
   }
   function archive() {
     $('secret-count').textContent=s.found.length+' / '+secrets.length;
+    const visible=observations.filter(o=>o.stage<=Math.max(s.stage,s.journalStage));
+    $('journal-count').textContent=visible.length+' / '+observations.length;
+    const journal=$('journal'); journal.replaceChildren();
+    for(const o of visible){
+      const entry=el('article','observation');
+      entry.append(el('span','entry-ref',o.ref),el('h4','',o.title),el('p','',o.body));
+      journal.append(entry);
+    }
     const f=$('finds'); f.replaceChildren();
     if(!s.found.length) f.append(el('p','', 'Il n’y a encore rien dans la marge.'));
     for(const id of s.found) {
@@ -304,8 +319,8 @@
     store(); show(shift,action);
   });
   function restart(){
-    const keep=s.found.slice(),paused=s.paused;
-    s=blank();s.found=keep;s.paused=paused;try{localStorage.removeItem('fun.impossible-room.astro.v1');}catch{}
+    const keep=s.found.slice(),paused=s.paused,journalStage=Math.max(s.stage,s.journalStage);
+    s=blank();s.found=keep;s.paused=paused;s.journalStage=journalStage;try{localStorage.removeItem('fun.impossible-room.astro.v1');}catch{}
     askReset=false;$('restart').textContent='Recommencer';
     announce='Le seuil est revenu à son état de départ. Le carnet est conservé.';
     store();show(true);
@@ -450,5 +465,6 @@
     if(!still()&&!document.hidden)art.handle=requestAnimationFrame(tick);
   }
   document.addEventListener('visibilitychange',syncArt);
+  if(s.stage>s.journalStage)store();
   show();
 })();
