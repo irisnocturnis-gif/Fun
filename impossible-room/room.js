@@ -124,16 +124,18 @@
     showJournalPage(Math.max(0,journalPages.findIndex(o=>o.key===journalKey)));
   }
   function show(shift=false, previous='') {
+    let eclipseComplete=false;
+    try{eclipseComplete=s.stage===8&&JSON.parse(localStorage.getItem('fun.impossible-room.eclipse2.v1')||'null')?.lamps===65535;}catch{}
     const phase=scenes[s.stage];
     $('panel-index').textContent=phase[0]; $('panel-title').textContent=phase[1]; $('panel-copy').textContent=phase[2];
-    $('caption').textContent=phase[3]; $('plate-index').textContent=s.stage===8?'09 · L’ÉCLIPSE':('0'+(s.stage+1)+' / 09');
+    $('caption').textContent=phase[3]; $('plate-index').textContent=s.stage===8?(eclipseComplete?'09 · RÉSOLUE':'09 · L’ÉCLIPSE'):('0'+(s.stage+1)+' / 09');
     const m=$('motion');
     m.textContent=motion.matches?'Mouvement : réduit (système)':s.paused?'Mouvement : coupé':'Mouvement : normal';
     m.disabled=motion.matches; m.setAttribute('aria-pressed', String(still()));
     document.querySelectorAll('[data-step]').forEach(li=>{
       const i=+li.dataset.step;
-      if(i===s.stage) li.setAttribute('aria-current','step'); else li.removeAttribute('aria-current');
-      li.classList.toggle('complete',i<s.stage);
+      if(i===s.stage&&!eclipseComplete) li.setAttribute('aria-current','step'); else li.removeAttribute('aria-current');
+      li.classList.toggle('complete',i<s.stage||(i===8&&eclipseComplete));
     });
     const pane=$('controls'); pane.replaceChildren();
     if(s.stage===0) {
@@ -220,8 +222,8 @@
       group(pane,[control('Entrer dans la salle 8','astres',{primary:true,wide:true})]);
     }
     if(s.stage===8){
-      panel('SALLE 9 · L’ÉCLIPSE — Le cœur attend sa lumière.',pane);
-      group(pane,[control('Entrer dans la salle 9','eclipse',{primary:true,wide:true}),control('Revoir la finale','replay-astro',{wide:true})]);
+      panel(eclipseComplete?'SALLE 9 · L’ÉCLIPSE — RÉSOLUE':'SALLE 9 · L’ÉCLIPSE — Le cœur attend sa lumière.',pane);
+      group(pane,[control(eclipseComplete?'Revoir la salle 9':'Entrer dans la salle 9','eclipse',{primary:true,wide:true}),control('Revoir la finale','replay-astro',{wide:true})]);
     }
     const status=$('status');
     if(status.textContent!==announce) status.textContent=announce;

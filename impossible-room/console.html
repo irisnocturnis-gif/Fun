@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Accès technique · The Impossible Room</title>
+<style>:root{color-scheme:dark;font:16px/1.6 system-ui,sans-serif;background:#151917;color:#d9d4c4}main{max-width:560px;margin:6vh auto;padding:24px}h1{font:400 38px/1.15 Georgia,serif;color:#d4be86}a,button{display:block;width:100%;box-sizing:border-box;margin:10px 0;padding:13px;border:1px solid #827253;background:#292f27;color:#e5d8b8;border-radius:4px;text-align:center;text-decoration:none;font:inherit;cursor:pointer}button:focus-visible,a:focus-visible{outline:2px solid #d4be86;outline-offset:3px}button:disabled{opacity:.5;cursor:default}small{color:#a9b0a5}#console[hidden]{display:none}#message{color:#d4be86}a{background:#20251f}.links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}.links a{margin:0}@media(max-width:420px){main{margin:2vh auto;padding:16px}.links{grid-template-columns:1fr}}</style></head>
+<body><main><small>INSTITUT DES LIEUX NON ADMIS</small><h1>Accès technique</h1><p id="status" role="status">Vérification du passage…</p>
+<section id="console" hidden><p>Console de la créatrice. Les neuf salles peuvent être validées sur ce navigateur sans rejouer les énigmes.</p>
+<button id="unlock">Tout débloquer et résoudre (1–9)</button><button id="restore" disabled>Restaurer ma sauvegarde précédente</button><p id="message" role="status"></p><div class="links"><a href="./">Carnet</a><a href="./astres/">Salle 8 · Astres</a><a href="./astres/etoile.html">Salle 8.1 · Étoile</a><a href="./astres/midi.html">Salle 8.2 · Midi</a><a href="./eclipse/">Salle 9 · Éclipse</a></div>
+<p><small>Les anomalies découvertes et les préférences sont conservées. Aucune sauvegarde d’un autre joueur n’est modifiée.</small></p></section><a href="./">Retour à la salle</a></main>
+<script>
+(async()=>{
+ const $=id=>document.getElementById(id);
+ const token=location.hash.slice(1);
+ const validToken=/^[A-Za-z0-9_-]{32}$/.test(token);
+ try{
+ if(!validToken)throw Error('invalid');
+ const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(token))),b=>b.toString(16).padStart(2,'0')).join('');
+ if(digest!=='8bd6deda20f1f1d3fad2b20d1875e492aad78bd8f04f655ad4c06ea9ee5ae3ca')throw Error('invalid');
+ }catch{$('status').textContent='Ce passage est indisponible.';return}
+ const main='fun.impossible-room.v1',astro='fun.impossible-room.astro.v1',p1='fun.impossible-room.eclipse.v4',p2='fun.impossible-room.eclipse2.v1',crystal='fun.impossible-room.eclipse.cryst.v1',final='fun.impossible-room.eclipse.fin2.v1',backup='fun.impossible-room.creator.backup.v1';
+ const keys=[main,astro,p1,p2,crystal,final],read=k=>{try{const x=JSON.parse(localStorage.getItem(k)||'{}');return x&&typeof x==='object'&&!Array.isArray(x)?x:{}}catch{return {}}};
+ const capture=()=>Object.fromEntries(keys.map(k=>[k,localStorage.getItem(k)]));
+ const apply=data=>{for(const k of keys){if(data[k]===null)localStorage.removeItem(k);else localStorage.setItem(k,data[k])}};
+ function transaction(data){const before=capture();try{apply(data)}catch(error){try{apply(before)}catch{}throw error}}
+ function snapshotValid(x){return x&&keys.every(k=>Object.hasOwn(x,k)&&(x[k]===null||typeof x[k]==='string'))}
+ $('status').textContent='Pass créatrice reconnu.';$('console').hidden=false;
+ try{$('restore').disabled=!snapshotValid(JSON.parse(localStorage.getItem(backup)||'null'))}catch{}
+ $('unlock').addEventListener('click',()=>{
+ try{
+ const before=capture(),s=read(main),a=read(astro);
+ const gridMask='0111011011100011010111111'.split('').reduce((n,v,i)=>n+(v==='1'?(1<<i):0),0);
+ Object.assign(s,{stage:8,journalStage:8,ring:4,mirror:1,turns:4,vote:[1,1,1],attempts:Math.max(1,Number.isInteger(s.attempts)?s.attempts:0),traces:3,locks:7,clutch:false,cycle:[],pans:[2,1,2,2,1],route:[1,0,2,1,3,2],digits:[6,1,8],gridMask});
+ if(!Array.isArray(s.masks))s.masks=[7];else if(!s.masks.includes(7))s.masks.push(7);
+ if(typeof s.paused!=='boolean')s.paused=true;
+ const solved=(old,state,count)=>({state:state.slice(),count:old&&old.solved&&Number.isInteger(old.count)&&old.count>=0?old.count:count,solved:true});
+ Object.assign(a,{phase:3,encounter:solved(a.encounter,[2,2,2],6),star:solved(a.star,[1,1,1,1,1],7),noon:solved(a.noon,[0,4,0],8)});
+ const old1=read(p1);
+ const mirror=Object.assign(solved(old1,[2,1,1,1,1],7),{hist:[]});
+ const lights={lamps:65535,hist:[2,4,5,6,7,9,10,13,14],open:true};
+ if(!snapshotValid(JSON.parse(localStorage.getItem(backup)||'null')))localStorage.setItem(backup,JSON.stringify(before));
+ transaction({[main]:JSON.stringify(s),[astro]:JSON.stringify(a),[p1]:JSON.stringify(mirror),[p2]:JSON.stringify(lights),[crystal]:String(Date.now()-1000000),[final]:'1'});
+ $('message').textContent='9/9 salles résolues. Tu peux reprendre depuis le carnet ou revoir les dernières salles.';$('restore').disabled=false;
+ }catch{$('message').textContent='Le stockage local est indisponible : vérifie les autorisations du navigateur.'}
+ });
+ $('restore').addEventListener('click',()=>{try{const b=JSON.parse(localStorage.getItem(backup)||'null');if(!snapshotValid(b))throw Error('backup');transaction(b);localStorage.removeItem(backup);$('restore').disabled=true;$('message').textContent='Sauvegarde précédente restaurée.'}catch{$('message').textContent='Impossible de restaurer la sauvegarde.'}});
+})();
+</script></body></html>
