@@ -12,8 +12,8 @@
     ['05 / TRAJET', 'Les Ponts', 'Traverse chaque pont une seule fois. La salle autorise un point de départ quelconque. Les ponts existent dans les deux sens ; tu dois tous les emprunter.', 'Plan des cinq ponts · quatre îlots'],
     ['06 / COMBINAISON', 'Le Coffre des chiffres', 'Les fiches du coffre indiquent le nombre exact de chiffres bien placés et de chiffres corrects mais mal placés. Trouve trois chiffres distincts.', 'Coffre à trois molettes'],
     ['07 / EMPREINTE', 'Le Sceau du dehors', 'Chaque nombre indique la taille d’un groupe de cases jointives à remplir. Plusieurs groupes sont séparés par au moins une case vide. Reconstitue le dernier sceau.', 'Matrice du sceau · cinq par cinq'],
-    ['08 / ASTRES', 'Le rendez-vous des astres', 'Le sceau ouvre une nouvelle chambre. Le Soleil, la Lune et deux amoureux t’attendent de l’autre côté.', 'Passage ouvert · les astres'],
-    ['09 / ÉCLIPSE', 'L’Éclipse.', 'Les astres se sont rejoints. Dans l’ombre de leur rencontre, la neuvième porte s’entrouvre.', 'Passage ouvert · l’éclipse']
+    ['08 / ASTRES', 'Le rendez-vous des astres', 'Le sceau ouvre une nouvelle chambre. Le Soleil, la Lune et deux amoureux t’attendent de l’autre côté.', 'Médaillon des astres · trois couronnes'],
+    ['09 / ÉCLIPSE', 'L’Éclipse.', 'Les astres se sont rejoints. Dans l’ombre de leur rencontre, la neuvième porte s’entrouvre.', 'Cadran de l’éclipse · couronne et miroirs']
   ];
   const secrets = [
     ['L’Anneau sans origine', 'Le premier cran porte les traces de six passages. Aucun n’a été gravé en premier.'],
@@ -415,10 +415,58 @@
     } else if(s.stage===6){
       art.nodes.cells=[];
       for(let r=0;r<5;r++)for(let c=0;c<5;c++){art.nodes.cells.push(shape('rect',{x:258+c*25,y:131+r*25,width:21,height:21,rx:2,fill:dark,stroke:dim}));}
-    } else {
-      shape('path',{d:'M273 232 320 251 367 232 367 167 320 146 273 167Z',fill:'#45584e',stroke:jade,'stroke-width':1.5});
-      shape('path',{d:'M294 223 320 233 346 223 346 175 320 164 294 175Z',fill:'#627b6b',stroke:brass});
-      art.nodes.open=shape('path',{d:'M320 233 346 223 346 256 320 268Z',fill:'#718b7a',opacity:'.43'});
+    } else if(s.stage===7||s.stage===8){
+      // Cabinet schematics: unique, non-interactive preview art. No puzzle solution is depicted.
+      const g=shape('g',{transform:'translate(320 193)'});
+      const c=(x,y,r,fill,stroke,width=1,parent=g)=>shape('circle',{cx:x,cy:y,r,fill,stroke,'stroke-width':width},undefined,parent);
+      const path=(d,stroke,fill='none',width=1,parent=g)=>shape('path',{d,stroke,fill,'stroke-width':width,'stroke-linecap':'round','stroke-linejoin':'round'},undefined,parent);
+      const pos=(r,k,n=8)=>layout(0,0,r,k*Math.PI*2/n);
+      const sun=(x,y,r,parent=g)=>{
+        c(x,y,r*.54,'#a78d55','#d1b783',1.2,parent);
+        for(let i=0;i<8;i++){const a=i*Math.PI/4;path('M'+(x+Math.cos(a)*r*.77)+' '+(y+Math.sin(a)*r*.77)+'L'+(x+Math.cos(a)*r)+' '+(y+Math.sin(a)*r),'#c4a777','none',1.4,parent);}
+      };
+      const moon=(x,y,r,parent=g)=>{
+        const m=shape('g',{transform:'translate('+x+' '+y+') scale('+r/10+')'},undefined,parent);
+        path('M4 -9A10 10 0 1 0 4 9A8 8 0 0 1 4 -9Z','#9fbcb5','#738f8b',.9,m);
+      };
+      const heart=(r,parent=g)=>{
+        const h=shape('g',{transform:'scale('+r/10+')'},undefined,parent);
+        path('M0 10C-7 4 -14 -1 -10 -7Q-5 -13 0 -5Q5 -13 10 -7C14 -1 7 4 0 10Z',brass,'#9b7955',1,h);
+      };
+      // Brass medallion frame and etched registration marks shared by the two rooms.
+      c(5,6,104,'#15201c','#4c5c51',1.6);c(0,0,105,'#26312b','#b19c71',1.5);
+      c(0,0,100,'#1c2924','#697d6a',1);c(0,0,95,'#202e28','#8d805e',1);
+      for(let i=0;i<48;i++){const [x,y]=pos(i%6===0?90:93,i,48),[u,v]=pos(98,i,48);path('M'+x+' '+y+'L'+u+' '+v,i%6===0?'#b19b73':'#57695c','none',i%6===0?1.6:.6);}
+      if(s.stage===7){
+        c(0,0,70,'#223129','#8d805e',1.2);c(0,0,44,'#1c2824','#889e91',1.3);c(0,0,22,'#202b27','#ad9670',1.4);
+        for(let i=0;i<8;i++){const [x,y]=pos(72,i),[u,v]=pos(89,i);path('M'+x+' '+y+'L'+u+' '+v,i%2===0?'#897c5e':'#586d60','none',.85);}
+        // Dawn and night sit off the cardinal axes so this isn't a solution hint.
+        sun(-56,-55,16);moon(56,55,14);
+        for(const [x,y] of [[56,-55],[-56,55],[0,-81],[81,0],[0,81],[-81,0]]){path('M'+(x-3)+' '+y+'h6M'+x+' '+(y-3)+'v6','#7f987f','none',.9);}
+        const lovers=shape('g',{},undefined,g);
+        for(const [x,y,color,flip] of [[-40,4,'#b99b6f',1],[39,-6,'#a6bfb8',-1]]){
+          const l=shape('g',{transform:'translate('+x+' '+y+') scale('+flip+' 1)'},undefined,lovers);
+          c(0,-14,5.5,color,color,.7,l);
+          path('M-3 -8Q-8 -1 -7 7L-12 21H11L6 6Q8 -1 3 -8Z',color,'#314439',1.2,l);
+          path('M3 -3L13 2L17 -2',color,'none',1.9,l);
+        }
+        // Abstract star engraving and the heart, rather than a solved configuration.
+        path('M0 -57L13 -18 50 -18 21 5 31 39 0 17 -31 39 -21 5 -50 -18 -13 -18Z','#63786b','none',.75);
+        c(0,0,18,'#24342b','#ab956d',1.3);heart(10);
+      }else{
+        // Five faceted mirrors encircle the eclipsed Sun, with a quiet corona.
+        c(0,0,76,'#1c2924','#677b68',1);c(0,0,60,'#19241f','#786d51',1);
+        for(let i=0;i<8;i++){const [x,y]=pos(85,i);if(i%2===0)sun(x,y,6);else moon(x,y,6);}
+        for(let i=0;i<5;i++){
+          const [x,y]=pos(61,i,5),m=shape('g',{transform:'translate('+x+' '+y+') rotate('+(i*72+18)+')'},undefined,g);
+          path('M-9 -12L9 -12L12 0L9 12L-9 12L-12 0Z','#7c9288','#31443c',1,m);path('M-6 7L6 -7','#adc5b9','none',2,m);
+        }
+        c(0,0,44,'#3a3827','#8d7852',.8);
+        c(0,0,37,'#171c1b','#c4a777',2.2);
+        path('M-26 -27A38 38 0 0 1 27 -26','#ddbb7d','none',2.8);
+        path('M-48 0H-42M42 0H48M0 -48V-42M0 42V48','#977d54','none',1.2);
+        for(let i=0;i<12;i++){const [x,y]=pos(52+(i%3)*1.8,i+.5,12);c(x,y,.8,'#93a99a','none',0);}
+      }
     }
   }
   function draw(){
@@ -454,7 +502,7 @@
     for(let i=0;i<art.pose.length;i++)art.pose[i]+=(art.target[i]-art.pose[i])*f;
     draw();
     const moving=art.pose.some((v,i)=>Math.abs(v-art.target[i])>.08);
-    if(moving||s.stage===1||s.stage>=7) art.handle=requestAnimationFrame(tick);
+    if(moving||s.stage===1) art.handle=requestAnimationFrame(tick);
     else {art.pose=art.target.slice();draw();art.last=0;}
   }
   function syncArt(){
@@ -479,4 +527,5 @@
   if(s.stage>s.journalStage)store();
   show();
 })();
+
 
