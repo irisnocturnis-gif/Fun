@@ -79,7 +79,7 @@ header{padding-bottom:6px;gap:4px}
 <g id="heart-shards"></g>
 <g id="eclipse-sun" opacity="0"><circle id="corona" fill="none" stroke="#ad9562" stroke-width="1.5" opacity="0"/><circle id="sun-disk" fill="#c6a674" stroke="#d4bb91" stroke-width="1.2"/></g>
 <g id="eclipse-moon" opacity="0"><circle id="moon-disk" fill="#111918" stroke="#75847f" stroke-width="1.2"/><path id="moon-crescent" d="M5 -12A13 13 0 1 0 11 8A10 10 0 0 1 5 -12Z" fill="#9ab6ba" opacity="1"/></g>
-<text id="eclipse-label" x="250" y="350" fill="#c1b092" text-anchor="middle" font-family="Georgia,serif" font-size="18" letter-spacing="3" opacity="0">ÉCLIPSE</text><text id="eclipse-next" x="250" y="376" fill="#9eaaa2" text-anchor="middle" font-family="monospace" font-size="12" letter-spacing="1.5" opacity="0">SALLE 9 · COMING SOON</text>
+<text id="eclipse-label" x="250" y="350" fill="#c1b092" text-anchor="middle" font-family="Georgia,serif" font-size="18" letter-spacing="3" opacity="0">ÉCLIPSE</text><text id="eclipse-next" x="250" y="376" fill="#9eaaa2" text-anchor="middle" font-family="monospace" font-size="12" letter-spacing="1.5" opacity="0">SALLE 9</text>
 </g>
 </svg><div class="figlabel"><span>MÉDAILLON À ENGRENAGES</span><span id="counter">0 mouvement</span></div></div>
 <section class="mechanism"><details class="instructions" id="instructions"><summary>Consigne du médaillon</summary><p class="verse">« Lorsque midi sonne, chacun lève les yeux vers ce qui lui est opposé. »<span>Place le Soleil à midi (12 h) et la Lune à l’opposé. L’amoureux doré doit regarder la Lune, l’amoureux argenté le Soleil. Les quatre cadres sont fixes ; l’étoile tourne avec les astres.</span></p></details>
@@ -87,7 +87,7 @@ header{padding-bottom:6px;gap:4px}
 <div class="ctrl"><div><strong>Couronne dorée</strong><small>Or +1 · Argent +1</small></div><button class="twist" data-ring="1" data-dir="-1" aria-label="Couronne dorée, sens inverse">↶</button><button class="twist" data-ring="1" data-dir="1" aria-label="Couronne dorée, sens horaire">↷</button></div>
 <div class="ctrl"><div><strong>Couronne argentée</strong><small>Argent +1 · Astres +2</small></div><button class="twist" data-ring="2" data-dir="-1" aria-label="Couronne argentée, sens inverse">↶</button><button class="twist" data-ring="2" data-dir="1" aria-label="Couronne argentée, sens horaire">↷</button></div>
 </div><button class="primary wide" id="check">Actionner le sceau</button><div id="cine-controls" hidden><button class="primary wide" id="cine-skip" hidden>Passer la cinématique</button><button class="primary wide" id="cine-replay" hidden>Rejouer l’éclipse</button></div><div class="toolrow"><button id="restart">Recommencer</button><button id="motion">Mouvement : doux</button></div><p id="status" class="status" role="status" aria-live="polite">Le médaillon attend midi.</p>
-<p class="counter"><a id="main-return" href="../" hidden>Retour au carnet de la salle</a></p><p class="counter"><a href="./etoile.html" style="color:#a9b5b4">Retour à la dernière étoile</a></p></section></div></main>
+<p class="counter"><a id="eclipse-entry" href="../eclipse/" hidden>Entrer dans la salle 9</a></p><p class="counter"><a id="main-return" href="../" hidden>Retour au carnet de la salle</a></p><p class="counter"><a href="./etoile.html" style="color:#a9b5b4">Retour à la dernière étoile</a></p></section></div></main>
 <script>
 const $=id=>document.getElementById(id); $('instructions').open=matchMedia('(min-width:731px)').matches; const NS='http://www.w3.org/2000/svg';
 function line(parent,r1,r2,ang,color,width=1){let l=document.createElementNS(NS,'line');let a=ang*Math.PI/180;for(let [n,v] of Object.entries({x1:250+Math.sin(a)*r1,y1:250-Math.cos(a)*r1,x2:250+Math.sin(a)*r2,y2:250-Math.cos(a)*r2,stroke:color,'stroke-width':width}))l.setAttribute(n,v);$(parent).append(l)}
@@ -128,11 +128,11 @@ function paintCine(t){
  $('moon-crescent').setAttribute('transform','scale('+(mr/19)+')');$('moon-crescent').setAttribute('opacity',String(1-ease(t,6.6,7.8)));
  $('eclipse-label').setAttribute('opacity',String(.84*ease(t,7.8,9)));$('eclipse-next').setAttribute('opacity',String(.9*ease(t,8.35,9)));
 }
-function clearCine(){$('main-return').hidden=true;
+function clearCine(){$('eclipse-entry').hidden=true;$('main-return').hidden=true;
  if(cineFrame)cancelAnimationFrame(cineFrame);cineFrame=0;cineT=0;cineLast=null;cineRunning=false;$('eclipse-scene').setAttribute('visibility','hidden');cineHeart.setAttribute('fill','#b9a375');$('cine-controls').hidden=true;$('cine-replay').hidden=true;$('cine-skip').hidden=true;
 }
-function finishCine(){AstroSave.advance(3);$('main-return').hidden=false;
- if(cineFrame)cancelAnimationFrame(cineFrame);cineFrame=0;cineRunning=false;cineT=CINE_END;paintCine(CINE_END);$('cine-skip').hidden=true;$('cine-replay').hidden=false;$('cine-replay').textContent='Rejouer l’éclipse';$('status').textContent='La salle 8 est accomplie. Salle 9 : L’Éclipse · Coming soon.';
+function finishCine(){AstroSave.advance(3);$('eclipse-entry').hidden=false;$('main-return').hidden=false;
+ if(cineFrame)cancelAnimationFrame(cineFrame);cineFrame=0;cineRunning=false;cineT=CINE_END;paintCine(CINE_END);$('cine-skip').hidden=true;$('cine-replay').hidden=false;$('cine-replay').textContent='Rejouer l’éclipse';$('status').textContent='La salle 8 est accomplie. Salle 9 : L’Éclipse. La porte est ouverte.';
 }
 function tickCine(ts){
  if(!cineRunning)return;if(cineLast!==null)cineT+=Math.min(.06,Math.max(0,(ts-cineLast)/1000));cineLast=ts;paintCine(Math.min(CINE_END,cineT));
@@ -146,5 +146,6 @@ function startCine(){
 $('cine-skip').addEventListener('click',finishCine);$('cine-replay').addEventListener('click',()=>{if(solved)startCine()});document.addEventListener('visibilitychange',()=>{cineLast=null});
 
 
-solved=resume.solved&&isSolved(state);if(solved){$('cine-controls').hidden=false;$('cine-replay').hidden=false;$('cine-replay').textContent='Lancer la cinématique';$('status').textContent='Le médaillon est aligné. Lance la cinématique quand tu es prête.';if(AstroSave.phase()===3)$('main-return').hidden=false;}draw();
+solved=resume.solved&&isSolved(state);if(solved){$('cine-controls').hidden=false;$('cine-replay').hidden=false;$('cine-replay').textContent='Lancer la cinématique';$('status').textContent='Le médaillon est aligné. Lance la cinématique quand tu es prête.';if(AstroSave.phase()===3){$('main-return').hidden=false;$('eclipse-entry').hidden=false;}}draw();
 </script></body></html>
+

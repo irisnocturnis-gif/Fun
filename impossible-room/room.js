@@ -13,7 +13,7 @@
     ['06 / COMBINAISON', 'Le Coffre des chiffres', 'Les fiches du coffre indiquent le nombre exact de chiffres bien placés et de chiffres corrects mais mal placés. Trouve trois chiffres distincts.', 'Coffre à trois molettes'],
     ['07 / EMPREINTE', 'Le Sceau du dehors', 'Chaque nombre indique la taille d’un groupe de cases jointives à remplir. Plusieurs groupes sont séparés par au moins une case vide. Reconstitue le dernier sceau.', 'Matrice du sceau · cinq par cinq'],
     ['08 / ASTRES', 'Le rendez-vous des astres', 'Le sceau ouvre une nouvelle chambre. Le Soleil, la Lune et deux amoureux t’attendent de l’autre côté.', 'Passage ouvert · les astres'],
-    ['DOSSIER SUSPENDU', 'L’Éclipse.', 'Les astres se sont rejoints. La neuvième salle demeure encore scellée.', 'Salle 9 · Coming soon']
+    ['09 / ÉCLIPSE', 'L’Éclipse.', 'Les astres se sont rejoints. Dans l’ombre de leur rencontre, la neuvième porte s’entrouvre.', 'Passage ouvert · l’éclipse']
   ];
   const secrets = [
     ['L’Anneau sans origine', 'Le premier cran porte les traces de six passages. Aucun n’a été gravé en premier.'],
@@ -126,7 +126,7 @@
   function show(shift=false, previous='') {
     const phase=scenes[s.stage];
     $('panel-index').textContent=phase[0]; $('panel-title').textContent=phase[1]; $('panel-copy').textContent=phase[2];
-    $('caption').textContent=phase[3]; $('plate-index').textContent=s.stage===8?'09 · À SUIVRE':('0'+(s.stage+1)+' / 08');
+    $('caption').textContent=phase[3]; $('plate-index').textContent=s.stage===8?'09 · L’ÉCLIPSE':('0'+(s.stage+1)+' / 09');
     const m=$('motion');
     m.textContent=motion.matches?'Mouvement : réduit (système)':s.paused?'Mouvement : coupé':'Mouvement : normal';
     m.disabled=motion.matches; m.setAttribute('aria-pressed', String(still()));
@@ -220,8 +220,8 @@
       group(pane,[control('Entrer dans la salle 8','astres',{primary:true,wide:true})]);
     }
     if(s.stage===8){
-      panel('SALLE 9 · L’ÉCLIPSE — COMING SOON',pane);
-      group(pane,[control('Revoir la finale','replay-astro',{primary:true,wide:true})]);
+      panel('SALLE 9 · L’ÉCLIPSE — Le cœur attend sa lumière.',pane);
+      group(pane,[control('Entrer dans la salle 9','eclipse',{primary:true,wide:true}),control('Revoir la finale','replay-astro',{wide:true})]);
     }
     const status=$('status');
     if(status.textContent!==announce) status.textContent=announce;
@@ -322,7 +322,8 @@
     } else if(s.stage===7&&action==='astres'){
       let phase=0;try{const a=JSON.parse(localStorage.getItem('fun.impossible-room.astro.v1')||'null');if(Number.isInteger(a?.phase))phase=Math.max(0,Math.min(2,a.phase));}catch{}
       store();location.href=['./astres/','./astres/etoile.html','./astres/midi.html'][phase];return;
-    } else if(s.stage===8&&action==='replay-astro'){store();location.href='./astres/midi.html';return;}
+    } else if(s.stage===8&&action==='eclipse'){store();location.href='./eclipse/';return;}
+    else if(s.stage===8&&action==='replay-astro'){store();location.href='./astres/midi.html';return;}
     else if(action==='again'){restart();return;}
     store(); show(shift,action);
   });
@@ -476,3 +477,4 @@
   if(s.stage>s.journalStage)store();
   show();
 })();
+
