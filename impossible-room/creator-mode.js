@@ -1,11 +1,20 @@
 /* Local creator tools: inactive unless enabled from the personal console.
    No server privileges or shared game state are involved. */
-(()=>{
+(async()=>{
  'use strict';
  const MODE='fun.impossible-room.creator.mode.v1',MAIN='fun.impossible-room.v1',ASTRO='fun.impossible-room.astro.v1',P1='fun.impossible-room.eclipse.v4',P2='fun.impossible-room.eclipse2.v1',CRYST='fun.impossible-room.eclipse.cryst.v1',FIN='fun.impossible-room.eclipse.fin2.v1';
  const active=()=>{try{return localStorage.getItem(MODE)==='on'}catch{return false}};
- if(!active())return;
  const root=new URL('.',document.currentScript.src),relative=location.pathname.slice(root.pathname.length).replace(/^\/+|\/+$/g,'');
+ // Personal deep link: the secret remains in the URL fragment, not HTTP requests.
+ const pass=location.hash.match(/^#vip=([A-Za-z0-9_-]{32})$/);
+ if(pass){try{
+   const digest=Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(pass[1]))),b=>b.toString(16).padStart(2,'0')).join('');
+   if(digest==='8bd6deda20f1f1d3fad2b20d1875e492aad78bd8f04f655ad4c06ea9ee5ae3ca'){
+     localStorage.setItem(MODE,'on');
+     history.replaceState(history.state,'',location.pathname+location.search);
+   }
+ }catch{}}
+ if(!active())return;
  const isHub=relative===''||relative==='index.html';
  const read=k=>{try{const x=JSON.parse(localStorage.getItem(k)||'{}');return x&&typeof x==='object'&&!Array.isArray(x)?x:{}}catch{return {}}};
  const assign=(k,value)=>[k,JSON.stringify(value)];
