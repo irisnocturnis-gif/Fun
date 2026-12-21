@@ -102,4 +102,5 @@ $('restart').addEventListener('click',()=>{state=START.slice();count=0;solved=fa
 $('motion').addEventListener('click',()=>{still=!still;AstroSave.setMotion(still);draw()});
 function enterHeart(){if(solved){AstroSave.advance(1);location.href='./etoile.html'}}$('heart').addEventListener('click',enterHeart);$('heart').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();enterHeart()}});
 solved=resume.solved&&isSolved(state);if(solved)$('status').textContent='Le jour et la nuit se rencontrent. Touche leur cœur pour ouvrir la suite.';draw();
-</script></body></html>
+</script><script src="../creator-mode.js?v=1"></script></body></html>
+
