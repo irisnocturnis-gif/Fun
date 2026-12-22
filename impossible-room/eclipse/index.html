@@ -126,6 +126,9 @@ const b=$('sndbtn');if(b){b.textContent=soundOn?'Son : actif':'Son : coupé';b.a
 const S=1100,TAU=Math.PI*2,$=id=>document.getElementById(id),FKEY='fun.impossible-room.eclipse.fin2.v1';
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),ease=x=>x*x*(3-2*x),easeOut=x=>1-(1-x)*(1-x);
 const T={crack:3,shat:11,pull:13.2,end:20.4};
+/* Sans anomalie (sauvegarde globale) : même éclatement du vitrail, mais pas de trou noir : « THE END IS NEAR » puis « COMING SOON ». */
+function anomalyOn(){try{return JSON.parse(localStorage.getItem('fun.impossible-room.v1')||'{}').anomaly5===true}catch{return false}}
+let SOBER=false;
 let img=null,V,tris,edges,stars,ov,cv,ctx,W,H,D,t0=0,offset=0,raf=0,running=false,pageEl=null,BX=0,BY=0,BR=250,sound=false,A=null;
 function ensureImg(){if(!img){img=new Image();img.src='vitrail.webp'}return img}
 function build(){V=document.createElement('canvas');V.width=V.height=S;V.getContext('2d').drawImage(ensureImg(),5,5,1090,1090);
@@ -143,7 +146,7 @@ function frame(t){const g=ctx;g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,W,H);
  const ovA=t<T.crack?0:(t<T.pull+5?.92*ease(clamp((t-T.crack)/(T.shat+1.5-T.crack))):.92+.08*ease(clamp((t-T.pull-5)/(T.end-T.pull-5))));g.fillStyle=`rgba(4,7,6,${ovA})`;g.fillRect(0,0,W,H);
  const sc=Math.min(W,H)*.8/S,s0=BR/540.6,e=ease(clamp(t/2.8)),sT=Math.max(sc,s0),s=s0+(sT-s0)*e,CX=BX*(1-e),CY=BY*(1-e);
  g.save();g.translate(W/2,H/2);
- const holeR=t<T.shat?0:Math.min(1,(t-T.shat)/5)*Math.min(W,H)*.075*(1+.5*ease(clamp((t-T.pull)/6)));
+ const holeR=SOBER||t<T.shat?0:Math.min(1,(t-T.shat)/5)*Math.min(W,H)*.075*(1+.5*ease(clamp((t-T.pull)/6)));
  if(t>=T.shat-.5){stars.forEach(st=>{const k=clamp((t-T.shat+.5)/2),p=clamp((t-T.pull)/7),r=st.r*sc*(1-.85*p*p),a=st.a+t*st.w*(.05+.5*p*p)*(1+300/(st.r+60)*p);g.fillStyle=`rgba(220,230,220,${(.5*k*(1-p*.4)).toFixed(3)})`;g.fillRect(Math.cos(a)*r,Math.sin(a)*r*.9,st.s,st.s)})}
  if(t<T.shat){g.save();g.translate(CX,CY);g.scale(s,s);g.translate(-S/2,-S/2);g.drawImage(V,0,0);
   if(t>T.crack){const el=t-T.crack;g.strokeStyle='rgba(255,246,214,.9)';g.lineWidth=2.4;g.beginPath();edges.forEach(ed=>{if(el>ed.thr){const k=clamp((el-ed.thr)/.9);g.moveTo(ed.p[0],ed.p[1]);g.lineTo(ed.p[0]+(ed.q[0]-ed.p[0])*k,ed.p[1]+(ed.q[1]-ed.p[1])*k)}});g.stroke()}g.restore()}
@@ -152,7 +155,9 @@ function frame(t){const g=ctx;g.setTransform(D,0,0,D,0,0);g.clearRect(0,0,W,H);
   if(scl<.02||al<=0)return;const x=CX+Math.cos(th)*r*s,y=CY+Math.sin(th)*r*s;g.save();g.globalAlpha=al;g.translate(x,y);g.rotate(rot);g.scale(s*scl,s*scl);g.translate(-f.cx,-f.cy);g.beginPath();g.moveTo(...f.a);g.lineTo(...f.b);g.lineTo(...f.c);g.closePath();g.clip();const xs=Math.min(f.a[0],f.b[0],f.c[0]),ys=Math.min(f.a[1],f.b[1],f.c[1]),xe=Math.max(f.a[0],f.b[0],f.c[0]),ye=Math.max(f.a[1],f.b[1],f.c[1]);g.drawImage(V,xs,ys,xe-xs,ye-ys,xs,ys,xe-xs,ye-ys);g.strokeStyle='rgba(255,240,200,.55)';g.lineWidth=1.4;g.stroke();g.restore()})}
  g.restore();
  if(pageEl){const p=clamp((t-(T.pull-.5))/(T.end-T.pull-2.2)),q=p*p*(3-2*p);if(p>0){pageEl.style.transform=`rotate(${(q*540).toFixed(1)}deg) scale(${(1-q).toFixed(4)})`;pageEl.style.filter=`blur(${(q*6).toFixed(2)}px)`;pageEl.style.opacity=String(1-clamp((p-.85)/.15))}else{pageEl.style.transform='';pageEl.style.filter='';pageEl.style.opacity=''}}
- const card=$('fin-card');if(card){const k=ease(clamp((t-T.end+.8)/2.4));card.style.opacity=k;card.style.pointerEvents=k>.5?'auto':'none'}
+ const card=$('fin-card');if(card){const k=ease(clamp((t-T.end+.8)/2.4));card.style.opacity=k;card.style.pointerEvents=k>.5?'auto':'none';
+  const ti=$('fin-title'),su=$('fin-sub'),bt=$('fin-btns');
+  if(ti&&su&&bt){if(SOBER){const still=window.__eclipseMotion.reduced(),sw=ease(clamp((t-(T.end+4.2))/1.6));if(!ti.dataset.f)ti.dataset.f=ti.style.font;ti.textContent='THE END IS NEAR';ti.style.font=ti.dataset.f;ti.style.fontSize='clamp(26px,6vw,64px)';ti.style.opacity=still?1:1-sw;su.style.opacity=still?1:sw;bt.style.opacity=still?1:sw;bt.style.pointerEvents=(still||sw>.5)?'auto':'none';su.style.marginTop=still?'0':'-70px'}else{if(ti.dataset.f)ti.style.font=ti.dataset.f;ti.textContent='BLACK HOLE';ti.style.opacity=1;su.style.opacity=1;bt.style.opacity=1;bt.style.pointerEvents='auto';su.style.marginTop='0'}}}
  }
 // sound : partition complète programmée au lancement (musique + bruitages)
 let nodes=[];
@@ -173,6 +178,7 @@ function score(){const ac=actx();if(!ac)return;const t0a=ac.currentTime+.05;cons
  // 6 s : éclatement
  const sh=ac.createBuffer(1,ac.sampleRate*1.8,ac.sampleRate),d=sh.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,2.2);const s=ac.createBufferSource();s.buffer=sh;const hp=ac.createBiquadFilter();hp.type='highpass';hp.frequency.value=2500;const sg=ac.createGain();sg.gain.value=.35;s.connect(hp);hp.connect(sg);sg.connect(out);s.start(t0a+T.shat);for(let k=0;k<50;k++)tk(T.shat+Math.random()*2.2,.07);
  thump(T.shat,.6);
+ if(SOBER){const E=T.end-.4;pad([38,45,50],E,9,.05,400,1200);bell(38,E,.12,7);bell(62,E+4.4,.05,4);out.gain.setValueAtTime(.5,t0a+E+7);out.gain.linearRampToValueAtTime(0,t0a+E+11);return}
  // 6–15,4 s : aspiration. Pad grave qui s'ouvre + gamme descendante de cloches + cœur qui accélère
  pad([26,33,38,45],T.shat,T.end-T.shat+1,.07,150,1400);
  const sc=[86,84,81,79,77,74,72,69,67,65,62,60,57,55,53,50,48,45,43,41,38];
@@ -206,39 +212,13 @@ function prelude(wait=9000,fadeMs=6500){cancelPre();if(window.__eclipseMotion.re
  preT=setTimeout(()=>{preT=0;if(!window.__eclipseMotion.reduced())start()},wait)}
 function cancelPre(){if(preT){clearTimeout(preT);preT=0}restoreText()}
 function restoreText(){const pl=document.querySelector('#ph2 .plate');if(pl){pl.style.transition='';pl.style.backgroundColor='';pl.style.borderColor='';const cp=pl.querySelector('.caption');if(cp){cp.style.transition='';cp.style.opacity=''}}fadeEls.forEach(e=>{e.style.transition='';e.style.opacity='';e.style.pointerEvents=''});fadeEls=[]}
-function mount(){ov=document.createElement('div');ov.id='fin2';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Fin de la salle 9');ov.style.cssText='position:fixed;inset:0;z-index:100;background:transparent';ov.innerHTML='<canvas id="fin2-cv" style="position:absolute;inset:0"></canvas><div style="position:absolute;top:12px;right:12px;display:flex;gap:8px"><button id="fin-skip" class="fin-b">Passer</button></div><div id="fin-card" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:7vh;gap:14px;opacity:0;pointer-events:none;text-align:center"><div style="font:400 clamp(34px,8vw,84px)/1 Georgia,serif;letter-spacing:.18em;color:#e9dcb8;text-shadow:0 0 30px #000">BLACK HOLE</div><div style="font:clamp(13px,2.4vw,20px) ui-monospace,monospace;letter-spacing:.45em;color:#b69a62;text-indent:.45em">COMING SOON</div><div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap;justify-content:center"><a id="fin-fun" class="fin-b" href="https://irisnocturnis-gif.github.io/Fun/" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;border-color:#c1a17f;color:#f0e2bd">Retour vers Fun</a><button id="fin-replay" class="fin-b">Rejouer</button><button id="fin-close" class="fin-b">Revenir à la salle</button></div></div>';document.body.append(ov);
+function mount(){ov=document.createElement('div');ov.id='fin2';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Fin de la salle 9');ov.style.cssText='position:fixed;inset:0;z-index:100;background:transparent';ov.innerHTML='<canvas id="fin2-cv" style="position:absolute;inset:0"></canvas><div style="position:absolute;top:12px;right:12px;display:flex;gap:8px"><button id="fin-skip" class="fin-b">Passer</button></div><div id="fin-card" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:7vh;gap:14px;opacity:0;pointer-events:none;text-align:center"><div id="fin-title" style="font:400 clamp(34px,8vw,84px)/1 Georgia,serif;letter-spacing:.18em;color:#e9dcb8;text-shadow:0 0 30px #000">BLACK HOLE</div><div id="fin-sub" style="font:clamp(13px,2.4vw,20px) ui-monospace,monospace;letter-spacing:.45em;color:#b69a62;text-indent:.45em">COMING SOON</div><div id="fin-btns" style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap;justify-content:center"><a id="fin-fun" class="fin-b" href="https://irisnocturnis-gif.github.io/Fun/" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;border-color:#c1a17f;color:#f0e2bd">Retour vers Fun</a><button id="fin-replay" class="fin-b">Rejouer</button><button id="fin-close" class="fin-b">Revenir à la salle</button></div></div>';document.body.append(ov);
  const st=document.createElement('style');st.textContent='#fin-skip[hidden]{display:none!important}body.fin-on #ph2 .plate svg,body.fin-on #ph2 .plate canvas{visibility:hidden!important}.fin-b{font:inherit;font-size:14px;color:#e2dcc6;background:#1b211dcc;border:1px solid #6b7a63;border-radius:4px;padding:8px 14px;min-height:40px;cursor:pointer}.fin-b:hover{border-color:#c1a17f}.fin-b:focus-visible{outline:2px solid #d9c99f;outline-offset:2px}';document.head.append(st);
  cv=$('fin2-cv');ctx=cv.getContext('2d');addEventListener('resize',()=>{if(ov&&!ov.hidden){size();if(window.__eclipseMotion.reduced())staticFinal()}});
  $('fin-skip').addEventListener('click',()=>{if(window.__eclipseMotion.reduced()){staticFinal();return}stopSound();ambient(.3);offset=T.end+.5-(performance.now()-t0)/1000});$('fin-replay').addEventListener('click',()=>{close();start()});$('fin-close').addEventListener('click',close)}
 function staticFinal(){if(!ov||ov.hidden)return;running=false;cancelAnimationFrame(raf);stopSound();if(window.__melody)window.__melody.stop();offset=T.end+3;t0=performance.now();document.body.classList.add('fin-on');$('fin-skip').hidden=true;frame(T.end+3)}
 function loop(){if(window.__eclipseMotion.reduced()){staticFinal();return}const t=(performance.now()-t0)/1000+offset;frame(t);if(running)raf=requestAnimationFrame(loop)}
-
-/* Fin sobre : si l'anomalie de la salle 5 n'a jamais été déclenchée (sauvegarde globale), pas de Black Hole. */
-function anomalyOn(){try{return JSON.parse(localStorage.getItem('fun.impossible-room.v1')||'{}').anomaly5===true}catch{return false}}
-let sov=null,sTimers=[],sAc=null,sNodes=null;
-function sStopSound(){if(sNodes){try{const n=sAc.currentTime;sNodes.g.gain.setTargetAtTime(0,n,.4);sNodes.os.forEach(o=>o.stop(n+2))}catch{}sNodes=null}}
-function sSound(){try{if(window.__melody&&window.__melody.stop)window.__melody.stop();sAc=sAc||new(window.AudioContext||window.webkitAudioContext)();if(sAc.state==='suspended')sAc.resume();const t=sAc.currentTime,g=sAc.createGain(),f=sAc.createBiquadFilter();f.type='lowpass';f.frequency.value=320;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.07,t+4);const os=[55,82.4].map(fr=>{const o=sAc.createOscillator();o.type='sine';o.frequency.value=fr;o.connect(f);o.start(t);return o});f.connect(g);g.connect(sAc.destination);sNodes={g,os}}catch{}}
-function sClear(){sTimers.forEach(clearTimeout);sTimers=[]}
-function soberClose(){sClear();sStopSound();if(sov)sov.hidden=true;document.body.style.overflow='';restoreText();document.body.classList.remove('fin-on')}
-function soberShow(card,instant){const a=$('s-near'),b=$('s-card');a.style.transition=b.style.transition=instant?'none':'opacity 2.2s ease';if(card){a.style.opacity=0;b.style.opacity=1;b.style.pointerEvents='auto'}}
-function soberStart(still){
-  if(!sov){sov=document.createElement('div');sov.id='fin3';sov.setAttribute('role','dialog');sov.setAttribute('aria-label','Fin de la salle 9');sov.style.cssText='position:fixed;inset:0;z-index:100;background:#000;opacity:0;transition:opacity 2.6s ease';
-  sov.innerHTML='<div style="position:absolute;top:12px;right:12px"><button id="s-skip" class="fin-b">Passer</button></div><div id="s-near" role="status" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;opacity:0;transition:opacity 2.2s ease;font:400 clamp(24px,6vw,64px)/1.2 Georgia,serif;letter-spacing:.22em;color:#e9dcb8;padding:0 6vw">THE END IS NEAR</div><div id="s-card" style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;opacity:0;pointer-events:none;text-align:center;transition:opacity 2.2s ease"><div style="font:clamp(14px,2.8vw,22px) ui-monospace,monospace;letter-spacing:.45em;color:#b69a62;text-indent:.45em">COMING SOON</div><div style="display:flex;gap:10px;margin-top:22px;flex-wrap:wrap;justify-content:center"><a id="s-fun" class="fin-b" href="https://irisnocturnis-gif.github.io/Fun/" target="_blank" rel="noopener" style="text-decoration:none;display:inline-flex;align-items:center;border-color:#c1a17f;color:#f0e2bd">Retour vers Fun</a><button id="s-replay" class="fin-b">Rejouer</button><button id="s-close" class="fin-b">Revenir à la salle</button></div></div>';document.body.append(sov);
-  if(!document.getElementById('fin-style-ok')){const st=document.createElement('style');st.id='fin-style-ok';st.textContent='.fin-b{font:inherit;font-size:14px;color:#e2dcc6;background:#1b211dcc;border:1px solid #6b7a63;border-radius:4px;padding:8px 14px;min-height:40px;cursor:pointer}.fin-b:hover{border-color:#c1a17f}.fin-b:focus-visible{outline:2px solid #d9c99f;outline-offset:2px}';document.head.append(st)}
-  $('s-skip').addEventListener('click',()=>{sClear();$('s-near').style.opacity=0;soberShow(true,window.__eclipseMotion.reduced())});
-  $('s-replay').addEventListener('click',()=>{soberClose();soberStart()});$('s-close').addEventListener('click',soberClose)}
-  sClear();sStopSound();const reduce=window.__eclipseMotion.reduced();try{localStorage.setItem(FKEY,'1')}catch{}
-  scrollTo(0,0);document.body.style.overflow='hidden';sov.hidden=false;document.body.classList.add('fin-on');
-  const a=$('s-near'),b=$('s-card');
-  if(reduce||still===true){sov.style.transition='none';sov.style.opacity=1;a.style.transition=b.style.transition='none';a.style.position='static';a.style.cssText+=';position:absolute;inset:auto;top:28%;left:0;right:0;height:auto;opacity:1';b.style.opacity=1;b.style.pointerEvents='auto';b.style.justifyContent='flex-end';b.style.paddingBottom='24vh';$('s-skip').hidden=true;return}
-  a.style.cssText='position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;opacity:0;transition:opacity 2.2s ease;font:400 clamp(24px,6vw,64px)/1.2 Georgia,serif;letter-spacing:.22em;color:#e9dcb8;padding:0 6vw';
-  b.style.cssText='position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;opacity:0;pointer-events:none;text-align:center;transition:opacity 2.2s ease';
-  $('s-skip').hidden=false;sov.style.transition='opacity 2.6s ease';sov.style.opacity=0;requestAnimationFrame(()=>requestAnimationFrame(()=>{sov.style.opacity=1}));
-  sSound();
-  sTimers.push(setTimeout(()=>{a.style.opacity=1},2800),setTimeout(()=>{a.style.opacity=0},7800),setTimeout(()=>{b.style.opacity=1;b.style.pointerEvents='auto'},10200),setTimeout(()=>{$('s-skip').hidden=true},10200));
-}
-document.addEventListener('eclipse-motionchange',e=>{if(e.detail.reduced&&sov&&!sov.hidden){sClear();soberStart(true)}});
-function start(still){if(!anomalyOn()){soberStart(still);return}ensureImg();const go=()=>{if(!V)build();if(!ov)mount();pageEl=document.querySelector('main');scrollTo(0,0);document.body.style.overflow='hidden';
+function start(still){SOBER=!anomalyOn();ensureImg();const go=()=>{if(!V)build();if(!ov)mount();pageEl=document.querySelector('main');scrollTo(0,0);document.body.style.overflow='hidden';
   const bd=$('board2');if(bd){const rb=bd.getBoundingClientRect();BX=rb.left+rb.width/2-innerWidth/2;BY=rb.top+rb.height/2-innerHeight/2;BR=rb.width*(230/520)}
   const r=pageEl.getBoundingClientRect();pageEl.style.transformOrigin=(innerWidth/2-r.left)+'px '+(innerHeight/2-r.top)+'px';
   ov.hidden=false;size();offset=0;running=true;try{localStorage.setItem(FKEY,'1')}catch{}
@@ -247,7 +227,7 @@ function start(still){if(!anomalyOn()){soberStart(still);return}ensureImg();cons
   if(reduce||still===true){staticFinal();return}
   $('fin-skip').hidden=false;score();t0=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);frame(0);document.body.classList.add('fin-on')};
  if(img.complete)go();else img.addEventListener('load',go,{once:true})}
-function close(){soberClose();restoreText();running=false;cancelAnimationFrame(raf);stopSound();if(ov)ov.hidden=true;document.body.style.overflow='';if(pageEl){pageEl.style.transform='';pageEl.style.filter='';pageEl.style.opacity='';pageEl.style.transformOrigin=''}
+function close(){restoreText();running=false;cancelAnimationFrame(raf);stopSound();if(ov)ov.hidden=true;document.body.style.overflow='';if(pageEl){pageEl.style.transform='';pageEl.style.filter='';pageEl.style.opacity='';pageEl.style.transformOrigin=''}
  document.body.classList.remove('fin-on')}
 document.addEventListener('eclipse-motionchange',e=>{if(e.detail.reduced){cancelPre();if(ov&&!ov.hidden)staticFinal()}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ov&&!ov.hidden){const t=(performance.now()-t0)/1000+offset;if(t<T.end)offset=T.end+.5-(performance.now()-t0)/1000;else close()}});
