@@ -122,7 +122,7 @@
     $('secret-count').textContent=s.found.length+' / '+secrets.length;
     const visible=observations.map((o,i)=>({...o,key:'observation-'+i}));
     $('journal-count').textContent=visible.length+' / '+observations.length+' notes';
-    journalPages=[...visible,...s.found.map(id=>({key:'anomaly-'+id,ref:badge[id]+' · ANOMALIE RELEVÉE',title:secrets[id][0],body:secrets[id][1],anomaly:true})),...(s.anomaly5?[{key:'side-b',ref:'Ⅳ · ANOMALIE RELEVÉE · SIDE B',title:'Le côté B',body:'Tu es restée immobile. La pièce a continué sans toi, et une porte s’est inscrite de l’autre côté du plan : la salle 10, Side B. Elle reste scellée tant que la neuvième n’est pas résolue.',anomaly:true,side:true}]:[])];
+    journalPages=[...visible,...s.found.map(id=>({key:'anomaly-'+id,ref:badge[id]+' · ANOMALIE RELEVÉE',title:secrets[id][0],body:secrets[id][1],anomaly:true})),...(s.anomaly5?[{key:'side-b',ref:'Ⅳ · ANOMALIE RELEVÉE',title:'Le verso',body:'Tu es restée immobile. La pièce, elle, ne l’a pas été. Un relevé a été corrigé pendant ton absence ; son verso n’est pas encore lisible.',anomaly:true,side:true}]:[])];
     showJournalPage(Math.max(0,journalPages.findIndex(o=>o.key===journalKey)));
   }
   function show(shift=false, previous='') {

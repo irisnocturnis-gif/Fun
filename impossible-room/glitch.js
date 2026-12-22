@@ -142,7 +142,7 @@
       const go = btn('> Go to Room 10 Side B', () => {
         try { room().markAnomaly(); } catch {}
         menu.innerHTML = '';
-        const m = document.createElement('div'); m.textContent = 'Accès enregistré. La salle 10 Side B restera scellée tant que la salle 9 n’est pas résolue.'; m.style.marginBottom = '10px'; menu.append(m);
+        const m = document.createElement('div'); m.textContent = 'Relevé enregistré. Rien ne change, pour l’instant.'; m.style.marginBottom = '10px'; menu.append(m);
         const back = btn('> Revenir à la salle', closeAll); menu.append(back); back.focus();
       });
       menu.append(go, btn('> Quitter (Échap)', closeAll)); go.focus();
