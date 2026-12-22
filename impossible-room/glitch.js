@@ -132,7 +132,7 @@
     ov.innerHTML = '<div id="gb-log" style="white-space:pre-wrap"></div><div id="gb-menu" style="margin-top:22px;display:none;flex-direction:column;align-items:flex-start;gap:6px"></div>';
     document.body.append(ov);
     const log = ov.querySelector('#gb-log'), menu = ov.querySelector('#gb-menu');
-    const lines = ['FUN FIRMWARE 0.5  —  MODE RÉCUPÉRATION', '', 'Test mémoire ............ OK', 'Table des salles 1 à 9 .. OK', 'Salle 5 (Les Ponts) ..... IMMOBILITÉ RELEVÉE', 'Plan du bâtiment ........ RÉÉCRITURE INTERROMPUE', 'Salle 10 (Side B) ....... SCELLÉE', ''];
+    const lines = ['FUN FIRMWARE 0.5  —  MODE RÉCUPÉRATION', '', 'Test mémoire ............ OK', 'Table des salles 1 à 9 .. OK', 'Salle 5 (Les Ponts) ..... IMMOBILITÉ RELEVÉE', 'Plan du bâtiment ........ RÉÉCRITURE INTERROMPUE', 'Salle 10 ................ SCELLÉE', ''];
     const btn = (label, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.style.cssText = 'font:inherit;color:#b8e8b0;background:transparent;border:1px solid transparent;padding:8px 12px;min-height:44px;cursor:pointer;text-align:left'; b.onmouseenter = b.onfocus = () => { b.style.borderColor = '#b8e8b0'; b.style.background = '#0e2a0e'; }; b.onmouseleave = b.onblur = () => { b.style.borderColor = 'transparent'; b.style.background = 'transparent'; }; b.onclick = fn; return b; };
     const closeAll = () => { ov.remove(); document.removeEventListener('keydown', esc, true); done(); };
     const esc = e => { if (e.key === 'Escape') { e.preventDefault(); closeAll(); } };
