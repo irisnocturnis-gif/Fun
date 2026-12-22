@@ -50,7 +50,7 @@
   const rowClues=Array.from({length:5},(_,r)=>runs(Array.from({length:5},(_,c)=>!!(TARGET&(1<<(r*5+c))))));
   const colClues=Array.from({length:5},(_,c)=>runs(Array.from({length:5},(_,r)=>!!(TARGET&(1<<(r*5+c))))));
   const pans=()=>[1,2].map(p=>WEIGHTS.reduce((n,w,i)=>n+(s.pans[i]===p?w:0),0));
-  const blank = () => ({stage:0, ring:0, mirror:0, turns:0, vote:[0,0,0], attempts:0, masks:[], traces:0, locks:0, clutch:false, cycle:[], slips:0, found:[], journalStage:0, paused:false,pans:[0,0,0,0,0],route:[],digits:[0,0,0],gridMask:0});
+  const blank = () => ({stage:0, ring:0, mirror:0, turns:0, vote:[0,0,0], attempts:0, masks:[], traces:0, locks:0, clutch:false, cycle:[], slips:0, found:[], journalStage:0, paused:false,pans:[0,0,0,0,0],route:[],digits:[0,0,0],gridMask:0,anomaly5:false});
   let s = blank();
   try {
     const saved = JSON.parse(localStorage.getItem(stores) || 'null');
@@ -59,7 +59,7 @@
       for(const [k,max] of Object.entries({stage:8,journalStage:8, ring:5, mirror:2, turns:6, attempts:999, traces:3, locks:7, slips:999,gridMask:33554431})){
         if(inRange(saved[k],max)) s[k]=saved[k];
       }
-      for(const k of ['clutch','paused']) if(typeof saved[k]==='boolean') s[k]=saved[k];
+      for(const k of ['clutch','paused','anomaly5']) if(typeof saved[k]==='boolean') s[k]=saved[k];
       if(Array.isArray(saved.vote) && saved.vote.length===3 && saved.vote.every(v=>inRange(v,2))) s.vote=saved.vote.slice();
       if(Array.isArray(saved.pans)&&saved.pans.length===5&&saved.pans.every(v=>inRange(v,2)))s.pans=saved.pans.slice();
       if(Array.isArray(saved.route)&&saved.route.every(v=>inRange(v,3))&&validRoute(saved.route))s.route=saved.route.slice();
@@ -74,6 +74,8 @@
   const aligned = () => s.ring===4 && lower()===1;
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const still = () => motion.matches || s.paused;
+  /* Passerelle pour glitch.js : l'anomalie de la salle 5 est écrite dans la sauvegarde globale. */
+  window.__room={stage:()=>s.stage,calm:still,anomaly:()=>s.anomaly5===true,markAnomaly(){if(s.anomaly5!==true){s.anomaly5=true;store();}}};
   let announce = '';
   let askReset = false;
   function found(id) {
@@ -330,8 +332,8 @@
     store(); show(shift,action);
   });
   function restart(){
-    const keep=s.found.slice(),paused=s.paused,journalStage=Math.max(s.stage,s.journalStage);
-    s=blank();s.found=keep;s.paused=paused;s.journalStage=journalStage;try{localStorage.removeItem('fun.impossible-room.astro.v1');}catch{}
+    const keep=s.found.slice(),paused=s.paused,anomaly5=s.anomaly5,journalStage=Math.max(s.stage,s.journalStage);
+    s=blank();s.found=keep;s.paused=paused;s.anomaly5=anomaly5;s.journalStage=journalStage;try{localStorage.removeItem('fun.impossible-room.astro.v1');}catch{}
     askReset=false;$('restart').textContent='Recommencer';
     announce='Le seuil est revenu à son état de départ. Le carnet est conservé.';
     store();show(true);

@@ -107,3 +107,5 @@ footer{border:0;min-height:72px;margin-top:8px}
 #journal-page{text-align:center;font:.76rem var(--mono);color:var(--gold);white-space:nowrap}
 @media(max-width:420px){.page-controls{grid-template-columns:1fr 44px 1fr;gap:4px;padding:7px}.page-controls button{padding:7px 4px}.notebook .observation{min-height:160px;padding:16px 14px 20px}.archive-section{padding:10px 12px 12px}}
 
+
+.tools{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
