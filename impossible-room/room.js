@@ -75,7 +75,7 @@
   const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
   const still = () => motion.matches || s.paused;
   /* Passerelle pour glitch.js : l'anomalie de la salle 5 est écrite dans la sauvegarde globale. */
-  window.__room={stage:()=>s.stage,calm:still,anomaly:()=>s.anomaly5===true,markAnomaly(){if(s.anomaly5!==true){s.anomaly5=true;store();}}};
+  window.__room={stage:()=>s.stage,calm:still,anomaly:()=>s.anomaly5===true,markAnomaly(){if(s.anomaly5!==true){s.anomaly5=true;store();try{archive();}catch{}}}};
   let announce = '';
   let askReset = false;
   function found(id) {
@@ -109,7 +109,7 @@
     journalIndex=Math.max(0,Math.min(index,journalPages.length-1));
     const o=journalPages[journalIndex];journalKey=o.key;
     const journal=$('journal');journal.replaceChildren();
-    const entry=el('article','observation'+(o.anomaly?' anomaly-page':''));
+    const entry=el('article','observation'+(o.anomaly?' anomaly-page':'')+(o.side?' side-page':''));
     entry.append(el('span','entry-ref',o.ref),el('h4','',o.title),el('p','',o.body));
     journal.append(entry);
     $('journal-page').textContent=(journalIndex+1)+' / '+journalPages.length;
@@ -122,7 +122,7 @@
     $('secret-count').textContent=s.found.length+' / '+secrets.length;
     const visible=observations.map((o,i)=>({...o,key:'observation-'+i}));
     $('journal-count').textContent=visible.length+' / '+observations.length+' notes';
-    journalPages=[...visible,...s.found.map(id=>({key:'anomaly-'+id,ref:badge[id]+' · ANOMALIE RELEVÉE',title:secrets[id][0],body:secrets[id][1],anomaly:true}))];
+    journalPages=[...visible,...s.found.map(id=>({key:'anomaly-'+id,ref:badge[id]+' · ANOMALIE RELEVÉE',title:secrets[id][0],body:secrets[id][1],anomaly:true})),...(s.anomaly5?[{key:'side-b',ref:'Ⅳ · ANOMALIE RELEVÉE · SIDE B',title:'Le côté B',body:'Tu es restée immobile. La pièce a continué sans toi, et une porte s’est inscrite de l’autre côté du plan : la salle 10, Side B. Elle reste scellée tant que la neuvième n’est pas résolue.',anomaly:true,side:true}]:[])];
     showJournalPage(Math.max(0,journalPages.findIndex(o=>o.key===journalKey)));
   }
   function show(shift=false, previous='') {
