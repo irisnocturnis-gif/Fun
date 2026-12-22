@@ -110,22 +110,59 @@
   }
   const envelope = (t, D) => t < 2 ? 0.25 + 0.25 * (t / 2) : t < D - 2.5 ? 0.78 + 0.22 * Math.sin(t * 1.3) : Math.max(0, 0.78 * (D - t) / 2.5);
 
+
+  /* --- La page fond, puis un écran de type BIOS --- */
+  function melt(p, still) {
+    if (still) { shell.style.transition = 'none'; shell.style.opacity = String(1 - p); return; }
+    const e = p * p;
+    turb.setAttribute('baseFrequency', '0.006 0.0007'); disp.setAttribute('scale', String(30 + e * 260)); offR.setAttribute('dx', '0'); offB.setAttribute('dx', '0');
+    shell.style.filter = 'url(#gl) blur(' + (p * 2.5).toFixed(2) + 'px)'; shell.style.opacity = String(1 - 0.85 * e);
+    SECTIONS.forEach((s, i) => { if (!s) return; s.style.transformOrigin = '50% 0'; s.style.transform = 'translateY(' + (e * (30 + i * 22)) + 'px) scaleY(' + (1 + e * (0.5 + i * 0.12)) + ')'; });
+    scan.style.opacity = 0.2;
+  }
+  function meltReset() { shell.style.filter = 'none'; shell.style.opacity = ''; shell.style.transition = ''; SECTIONS.forEach(s => { if (s) { s.style.transform = ''; s.style.transformOrigin = ''; } }); scan.style.opacity = 0; }
+  function bios(still, done) {
+    const ov = document.createElement('div');
+    ov.id = 'gl-bios'; ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Écran de récupération');
+    ov.style.cssText = 'position:fixed;inset:0;z-index:100;background:#000;color:#b8e8b0;font:15px/1.7 ui-monospace,Menlo,Consolas,monospace;padding:6vh 6vw;overflow:auto;letter-spacing:.04em';
+    ov.innerHTML = '<div id="gb-log" style="white-space:pre-wrap"></div><div id="gb-menu" style="margin-top:22px;display:none;flex-direction:column;align-items:flex-start;gap:6px"></div>';
+    document.body.append(ov);
+    const log = ov.querySelector('#gb-log'), menu = ov.querySelector('#gb-menu');
+    const lines = ['FUN FIRMWARE 0.5  —  MODE RÉCUPÉRATION', '', 'Test mémoire ............ OK', 'Table des salles 1 à 9 .. OK', 'Salle 5 (Les Ponts) ..... IMMOBILITÉ RELEVÉE', 'Plan du bâtiment ........ RÉÉCRITURE INTERROMPUE', 'Salle 10 (Side B) ....... SCELLÉE', ''];
+    const btn = (label, fn) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; b.style.cssText = 'font:inherit;color:#b8e8b0;background:transparent;border:1px solid transparent;padding:8px 12px;min-height:44px;cursor:pointer;text-align:left'; b.onmouseenter = b.onfocus = () => { b.style.borderColor = '#b8e8b0'; b.style.background = '#0e2a0e'; }; b.onmouseleave = b.onblur = () => { b.style.borderColor = 'transparent'; b.style.background = 'transparent'; }; b.onclick = fn; return b; };
+    const closeAll = () => { ov.remove(); document.removeEventListener('keydown', esc, true); done(); };
+    const esc = e => { if (e.key === 'Escape') { e.preventDefault(); closeAll(); } };
+    document.addEventListener('keydown', esc, true);
+    function showMenu() {
+      menu.style.display = 'flex'; menu.innerHTML = '';
+      const go = btn('> Go to Room 10 Side B', () => {
+        try { room().markAnomaly(); } catch {}
+        menu.innerHTML = '';
+        const m = document.createElement('div'); m.textContent = 'Accès enregistré. La salle 10 Side B restera scellée tant que la salle 9 n’est pas résolue.'; m.style.marginBottom = '10px'; menu.append(m);
+        const back = btn('> Revenir à la salle', closeAll); menu.append(back); back.focus();
+      });
+      menu.append(go, btn('> Quitter (Échap)', closeAll)); go.focus();
+    }
+    if (still) { log.textContent = lines.join('\n'); showMenu(); return; }
+    let i = 0; (function next() { if (!ov.isConnected) return; if (i >= lines.length) { showMenu(); return; } log.textContent += (i ? '\n' : '') + lines[i++]; if (snd()) noiseBurst(0.03, 3000, 2, 0.05, master); setTimeout(next, i < 2 ? 500 : 380); })();
+  }
+
   /* --- Le glitch --- */
-  let glitching = false, done = false, lastAction = performance.now();
+  let glitching = false, done = (()=>{ try { return !!room().anomaly(); } catch { return false; } })(), lastAction = performance.now();
   function startGlitch() {
     if (glitching || done) return;
     glitching = true; done = true;
-    try { room().markAnomaly(); } catch {}
     const focused = document.activeElement; shell.inert = true;
     document.body.classList.add('glitching');
-    collectText(); addPhantom();
-    const D = CONFIG.duree, t0 = performance.now(), still = calm();
+    collectText();
+    const D = CONFIG.duree, M = 3.5, t0 = performance.now(), still = calm();
     if (still) document.body.classList.add('calm-glitch');
     let burstUntil = 0, calmUntil = 0, lastTxt = 0; const hum = startHum();
     function frame(now) {
       const t = (now - t0) / 1000;
-      if (t >= D) return end();
-      const env = envelope(t, D), peak = t > 1.6 && t < D - 2; if (hum) hum.set(env);
+      if (t >= D + M) return end();
+      if (t >= D) { melt((t - D) / M, still); if (hum) hum.set(Math.max(0, 0.6 * (1 - (t - D) / M))); raf = requestAnimationFrame(frame); return; }
+      const env = envelope(t, D - 2.5 > 0 ? D : D), peak = t > 1.6 && t < D - 2; if (hum) hum.set(env);
       if (!still) {
         if (now > burstUntil && now > calmUntil) { if (Math.random() < env * 0.9) { burstUntil = now + rand(60, 220); sBurst(env); } else calmUntil = now + rand(80, 300) * (1.3 - env); }
         const active = now < burstUntil, amp = active ? env * rand(0.4, 1) : 0.04 * env;
@@ -140,17 +177,17 @@
         } else clearFx();
         if (now - lastTxt > 70) { lastTxt = now; corrupt(active ? Math.min(0.55, amp * 0.5) : env * 0.04, peak); }
       } else if (now - lastTxt > 220) { lastTxt = now; corrupt(env * 0.18, peak); }
-      const showPh = t > 2.2 && t < D - 1.2 && (still || Math.random() < 0.88);
-      if (phantom) phantom.setAttribute('opacity', showPh ? (still ? 0.8 : 0.45 + 0.55 * Math.random()) : 0);
       raf = requestAnimationFrame(frame);
     }
     let raf = requestAnimationFrame(frame);
     function end() {
-      if (hum) hum.stop(); sEnd(); clearFx(); restoreText();
-      if (phantom) { phantom.remove(); phantom = null; }
-      document.body.classList.remove('calm-glitch', 'glitching'); shell.inert = false;
-      try { if (focused && document.contains(focused) && focused.focus) focused.focus({preventScroll: true}); } catch {}
-      glitching = false;
+      if (hum) hum.stop(); sEnd(); clearFx(); restoreText(); meltReset();
+      document.body.classList.remove('calm-glitch');
+      bios(still, () => {
+        document.body.classList.remove('glitching'); shell.inert = false;
+        try { if (focused && document.contains(focused) && focused.focus) focused.focus({preventScroll: true}); } catch {}
+        glitching = false;
+      });
     }
   }
 
