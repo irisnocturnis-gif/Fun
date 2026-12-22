@@ -27,7 +27,7 @@
 
   /* --- Son : préférence mémorisée, jamais avant un geste du joueur --- */
   let soundOn = true;
-  try { soundOn = localStorage.getItem(SOUND_KEY) !== 'off'; } catch {}
+  try { let v = localStorage.getItem(SOUND_KEY); if (v === null) { const old = localStorage.getItem('fun.impossible-room.eclipse.sound.v1'); if (old !== null) { v = old === '0' ? 'off' : 'on'; localStorage.setItem(SOUND_KEY, v); } } soundOn = v !== 'off'; } catch {}
   const sbtn = $('sound');
   function soundLabel() { if (!sbtn) return; sbtn.textContent = 'Son : ' + (soundOn ? 'activé' : 'coupé'); sbtn.setAttribute('aria-pressed', String(!soundOn)); }
   if (sbtn) { sbtn.addEventListener('click', () => { soundOn = !soundOn; try { localStorage.setItem(SOUND_KEY, soundOn ? 'on' : 'off'); } catch {} soundLabel(); }); soundLabel(); }
@@ -97,6 +97,10 @@
       n.nodeValue = out;
     });
   }
+  function corruptFixed(p) {
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    textNodes.forEach(n => { if (!n.isConnected) return; const base = origText.get(n); let out = ''; for (let i = 0; i < base.length; i++) { const c = base[i]; out += (c === ' ' || rnd() > p) ? c : GLYPHS[Math.floor(rnd() * GLYPHS.length)]; } n.nodeValue = out; });
+  }
   const restoreText = () => textNodes.forEach(n => { if (n.isConnected) n.nodeValue = origText.get(n); });
   function clearFx() {
     shell.style.filter = 'none'; SECTIONS.forEach(s => { if (s) s.style.transform = ''; });
@@ -157,26 +161,37 @@
     collectText();
     const D = CONFIG.duree, M = 3.5, t0 = performance.now(), still = calm();
     if (still) document.body.classList.add('calm-glitch');
-    let burstUntil = 0, calmUntil = 0, lastTxt = 0; const hum = startHum();
+    let pulseStart = 0, pulseEnd = 0, pulseGap = 600, P = null, shown = false, shown2 = false; const hum = startHum();
     function frame(now) {
       const t = (now - t0) / 1000;
       if (t >= D + M) return end();
-      if (t >= D) { melt((t - D) / M, still); if (hum) hum.set(Math.max(0, 0.6 * (1 - (t - D) / M))); raf = requestAnimationFrame(frame); return; }
+      if (t >= D) { melt((t - D) / M, calm()); if (hum) hum.set(Math.max(0, 0.6 * (1 - (t - D) / M))); raf = requestAnimationFrame(frame); return; }
       const env = envelope(t, D - 2.5 > 0 ? D : D), peak = t > 1.6 && t < D - 2; if (hum) hum.set(env);
-      if (!still) {
-        if (now > burstUntil && now > calmUntil) { if (Math.random() < env * 0.9) { burstUntil = now + rand(60, 220); sBurst(env); } else calmUntil = now + rand(80, 300) * (1.3 - env); }
-        const active = now < burstUntil, amp = active ? env * rand(0.4, 1) : 0.04 * env;
-        if (active) {
-          turb.setAttribute('baseFrequency', '0.001 ' + rand(0.12, 0.55).toFixed(3)); turb.setAttribute('seed', String(Math.floor(rand(1, 99))));
-          disp.setAttribute('scale', String(amp * 70)); offR.setAttribute('dx', String((Math.random() < 0.5 ? -1 : 1) * amp * 12)); offB.setAttribute('dx', String((Math.random() < 0.5 ? -1 : 1) * amp * 12)); offR.setAttribute('dy', String(rand(-1, 1) * amp * 3));
+      const nowCalm = calm();
+      if (nowCalm && !still) { clearFx(); }  /* réduction demandée pendant la séquence : tout s'arrête */
+      if (!nowCalm) {
+        /* Impulsions douces : au plus ~1,4 par seconde, chacune lisse (courbe en sinus), jamais d'alternance brusque. */
+        if (now > pulseEnd + pulseGap) {
+          if (Math.random() < 0.4 + env * 0.5) {
+            pulseStart = now; pulseEnd = now + 320; pulseGap = rand(380, 700); P = {a: env, f: rand(0.12, 0.4), seed: Math.floor(rand(1, 99)), dx: rand(-1, 1), dr: Math.random() < 0.5 ? -1 : 1, tr: SECTIONS.map(() => [rand(-1, 1), rand(-1, 1)])};
+            sBurst(env); corrupt(Math.min(0.3, env * 0.3), peak);
+          } else { pulseEnd = now; pulseGap = 250; }
+        }
+        const k = now < pulseEnd ? Math.sin(Math.PI * (now - pulseStart) / (pulseEnd - pulseStart)) : 0;
+        if (k > 0.01 && P) {
+          const amp = P.a * k * 0.7;
+          turb.setAttribute('baseFrequency', '0.001 ' + P.f.toFixed(3)); turb.setAttribute('seed', String(P.seed));
+          disp.setAttribute('scale', String(amp * 45)); offR.setAttribute('dx', String(P.dr * amp * 7)); offB.setAttribute('dx', String(-P.dr * amp * 7));
           shell.style.filter = 'url(#gl)';
-          SECTIONS.forEach(s => { if (!s) return; if (Math.random() < 0.55) s.style.transform = 'translate(' + rand(-1, 1) * amp * 38 + 'px,' + (Math.random() < 0.2 ? rand(-1, 1) * amp * 10 : 0) + 'px) skewX(' + rand(-1, 1) * amp * 5 + 'deg)'; else s.style.transform = ''; });
-          scan.style.opacity = 0.18 + amp * 0.35;
-          tear1.style.opacity = Math.random() < 0.7 ? 1 : 0; tear1.style.top = rand(0, 95) + 'vh'; tear1.style.height = rand(3, 40) + 'px';
-          tear2.style.opacity = Math.random() < 0.5 ? 1 : 0; tear2.style.top = rand(0, 95) + 'vh'; tear2.style.height = rand(2, 22) + 'px';
+          SECTIONS.forEach((s, i) => { if (s) s.style.transform = 'translate(' + P.tr[i][0] * amp * 16 + 'px,0) skewX(' + P.tr[i][1] * amp * 2 + 'deg)'; });
+          scan.style.opacity = 0.1 + amp * 0.12;
         } else clearFx();
-        if (now - lastTxt > 70) { lastTxt = now; corrupt(active ? Math.min(0.55, amp * 0.5) : env * 0.04, peak); }
-      } else if (now - lastTxt > 220) { lastTxt = now; corrupt(env * 0.18, peak); }
+        if (!shown && peak) { shown = true; corrupt(0, true); }
+      } else {
+        /* Mode réduit : aucune animation. Un texte anormal fixe, puis le message, une seule fois chacun. */
+        if (!shown) { shown = true; corruptFixed(0.1); }
+        if (!shown2 && t > 1.6) { shown2 = true; corrupt(0, true); }
+      }
       raf = requestAnimationFrame(frame);
     }
     let raf = requestAnimationFrame(frame);

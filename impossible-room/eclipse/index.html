@@ -30,7 +30,7 @@ body.still *,body.still *::before,body.still *::after{animation:none!important;t
 <div class="channels"><div class="channel" id="sunch"><b class="gold">Soleil</b><span id="sunst">0 / 8</span></div><div class="channel" id="moonch"><b class="silver">Lune</b><span id="moonst">0 / 8</span></div></div>
 <div class="row"><button id="undo2">Revenir d'un pas</button><button id="restart2">Recommencer</button></div><div class="row"><button id="hint2">Un indice</button><button id="back1">Revoir la phase 1</button></div>
 <p id="hinttxt" class="status" style="color:#a9aea2"></p><p id="status2" class="status" role="status" aria-live="polite">Quelques braises restent allumées dans l'ombre.</p>
-<div class="final" id="final2">Le Soleil se rallume, puis la Lune. Les deux astres brillent côte à côte au-dessus de l'anneau, et le cœur bat plus fort que jamais.<small>SALLE 9 · RÉSOLUE — UNE DERNIÈRE PORTE S'ENTREBÂILLE</small><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button id="replaycr" class="primary" style="font:inherit;font-style:normal;flex:1">Rejouer la cristallisation</button><button id="seefin" style="font:inherit;font-style:normal">Voir la fin</button><button id="sndbtn" style="font:inherit;font-style:normal;min-width:130px">Son : actif</button></div></div>
+<div class="final" id="final2">Le Soleil se rallume, puis la Lune. Les deux astres brillent côte à côte au-dessus de l'anneau, et le cœur bat plus fort que jamais.<small>SALLE 9 · RÉSOLUE — UNE DERNIÈRE PORTE S'ENTREBÂILLE</small><div style="display:flex;gap:8px;margin-top:10px;flex-wrap:wrap"><button id="replaycr" class="primary" style="font:inherit;font-style:normal;flex:1">Rejouer la cristallisation</button><button id="seefin" style="font:inherit;font-style:normal">Voir la fin</button><button id="sndbtn" style="font:inherit;font-style:normal;min-width:130px">Son : activé</button></div></div>
 </section></div></main><script>
 /* Le mode réduit suit le carnet et reste prioritaire si le système le demande. */
 (()=>{const KEY='fun.impossible-room.v1',media=matchMedia('(prefers-reduced-motion: reduce)'),button=document.getElementById('eclipse-motion');let paused=false;
@@ -93,10 +93,10 @@ show(open&&p1ok||lamps!==START&&p1ok);
 window.__p2=()=>({lamps,hist,M,START,FULL});window.__press=press;
 })();
 </script><script>(()=>{
-const SKEY='fun.impossible-room.eclipse.sound.v1',$=id=>document.getElementById(id);
+const SKEY='fun.impossible-room.sound.v1',OLDSKEY='fun.impossible-room.eclipse.sound.v1',$=id=>document.getElementById(id);
 const mtof=m=>440*Math.pow(2,(m-69)/12);
 let ac=null,master=null,live=[],soundOn=true;
-try{soundOn=localStorage.getItem(SKEY)!=='0'}catch{}
+try{let v=localStorage.getItem(SKEY);if(v===null){const o=localStorage.getItem(OLDSKEY);if(o!==null){v=o==='0'?'off':'on';localStorage.setItem(SKEY,v)}}soundOn=v!=='off'}catch{}
 function fx(ctx,dest){const bus=ctx.createGain();bus.gain.value=1;const dl=ctx.createDelay(1);dl.delayTime.value=.36;const fb=ctx.createGain();fb.gain.value=.38;const lp=ctx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=3200;const wet=ctx.createGain();wet.gain.value=.42;bus.connect(dest);bus.connect(dl);dl.connect(lp);lp.connect(fb);fb.connect(dl);lp.connect(wet);wet.connect(dest);
  const dl2=ctx.createDelay(1);dl2.delayTime.value=.53;const fb2=ctx.createGain();fb2.gain.value=.3;const lp2=ctx.createBiquadFilter();lp2.type='lowpass';lp2.frequency.value=2400;bus.connect(dl2);dl2.connect(lp2);lp2.connect(fb2);fb2.connect(dl2);const w2=ctx.createGain();w2.gain.value=.3;lp2.connect(w2);w2.connect(dest);return bus}
 function bell(ctx,bus,m,t,dur,v){const f=mtof(m),g=ctx.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(v*.35,t+.25);g.gain.exponentialRampToValueAtTime(.0001,t+dur);g.connect(bus);
@@ -118,9 +118,9 @@ window.__melody={
   if(ac.state==='running')go();else ac.resume().then(go).catch(()=>{})},
  stop:stopAll,ctx:()=>{if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;try{ac=new C()}catch(e){return null}}if(ac.state==='suspended')ac.resume();return ac},
  offline(ctx,k=1){const m=ctx.createGain();m.gain.value=1.5;m.connect(ctx.destination);schedule(ctx,m,k,0)},
- setOn(v){soundOn=!!v;try{localStorage.setItem(SKEY,v?'1':'0')}catch{}if(!soundOn)stopAll();const b=$('sndbtn');if(b)b.textContent=soundOn?'Son : actif':'Son : coupé'},
+ setOn(v){soundOn=!!v;try{localStorage.setItem(SKEY,v?'on':'off')}catch{}if(!soundOn){stopAll();if(window.__soberStop)window.__soberStop()}const b=$('sndbtn');if(b)b.textContent=soundOn?'Son : activé':'Son : coupé'},
  isOn:()=>soundOn};
-const b=$('sndbtn');if(b){b.textContent=soundOn?'Son : actif':'Son : coupé';b.addEventListener('click',()=>{window.__melody.setOn(!soundOn)})}
+const b=$('sndbtn');if(b){b.textContent=soundOn?'Son : activé':'Son : coupé';b.addEventListener('click',()=>{window.__melody.setOn(!soundOn)})}
 })();
 </script><script>(()=>{
 const S=1100,TAU=Math.PI*2,$=id=>document.getElementById(id),FKEY='fun.impossible-room.eclipse.fin2.v1';
@@ -216,8 +216,9 @@ function loop(){if(window.__eclipseMotion.reduced()){staticFinal();return}const 
 /* Fin sobre : si l'anomalie de la salle 5 n'a jamais été déclenchée (sauvegarde globale), pas de Black Hole. */
 function anomalyOn(){try{return JSON.parse(localStorage.getItem('fun.impossible-room.v1')||'{}').anomaly5===true}catch{return false}}
 let sov=null,sTimers=[],sAc=null,sNodes=null;
+window.__soberStop=()=>sStopSound();
 function sStopSound(){if(sNodes){try{const n=sAc.currentTime;sNodes.g.gain.setTargetAtTime(0,n,.4);sNodes.os.forEach(o=>o.stop(n+2))}catch{}sNodes=null}}
-function sSound(){try{if(window.__melody&&window.__melody.stop)window.__melody.stop();sAc=sAc||new(window.AudioContext||window.webkitAudioContext)();if(sAc.state==='suspended')sAc.resume();const t=sAc.currentTime,g=sAc.createGain(),f=sAc.createBiquadFilter();f.type='lowpass';f.frequency.value=320;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.07,t+4);const os=[55,82.4].map(fr=>{const o=sAc.createOscillator();o.type='sine';o.frequency.value=fr;o.connect(f);o.start(t);return o});f.connect(g);g.connect(sAc.destination);sNodes={g,os}}catch{}}
+function sSound(){if(!(window.__melody&&window.__melody.isOn()))return;try{if(window.__melody&&window.__melody.stop)window.__melody.stop();sAc=sAc||new(window.AudioContext||window.webkitAudioContext)();if(sAc.state==='suspended')sAc.resume();const t=sAc.currentTime,g=sAc.createGain(),f=sAc.createBiquadFilter();f.type='lowpass';f.frequency.value=320;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.07,t+4);const os=[55,82.4].map(fr=>{const o=sAc.createOscillator();o.type='sine';o.frequency.value=fr;o.connect(f);o.start(t);return o});f.connect(g);g.connect(sAc.destination);sNodes={g,os}}catch{}}
 function sClear(){sTimers.forEach(clearTimeout);sTimers=[]}
 function soberClose(){sClear();sStopSound();if(sov)sov.hidden=true;document.body.style.overflow='';restoreText();document.body.classList.remove('fin-on')}
 function soberShow(card,instant){const a=$('s-near'),b=$('s-card');a.style.transition=b.style.transition=instant?'none':'opacity 2.2s ease';if(card){a.style.opacity=0;b.style.opacity=1;b.style.pointerEvents='auto'}}
@@ -250,7 +251,7 @@ function start(still){if(!anomalyOn()){soberStart(still);return}ensureImg();cons
 function close(){soberClose();restoreText();running=false;cancelAnimationFrame(raf);stopSound();if(ov)ov.hidden=true;document.body.style.overflow='';if(pageEl){pageEl.style.transform='';pageEl.style.filter='';pageEl.style.opacity='';pageEl.style.transformOrigin=''}
  document.body.classList.remove('fin-on')}
 document.addEventListener('eclipse-motionchange',e=>{if(e.detail.reduced){cancelPre();if(ov&&!ov.hidden)staticFinal()}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ov&&!ov.hidden){const t=(performance.now()-t0)/1000+offset;if(t<T.end)offset=T.end+.5-(performance.now()-t0)/1000;else close()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sov&&!sov.hidden){const sc=$('s-card');if(sc&&parseFloat(sc.style.opacity||0)<.5&&!window.__eclipseMotion.reduced()){$('s-skip').click()}else soberClose();return}if(e.key==='Escape'&&ov&&!ov.hidden){const t=(performance.now()-t0)/1000+offset;if(t<T.end)offset=T.end+.5-(performance.now()-t0)/1000;else close()}});
 document.addEventListener('click',e=>{if(e.target&&e.target.id==='sndbtn')setTimeout(()=>{if(window.__melody&&!window.__melody.isOn())stopSound()},50)});
 window.__finale2={start,close,prelude,cancel:cancelPre,seen:()=>{try{return localStorage.getItem(FKEY)==='1'}catch{return false}},clear:()=>{try{localStorage.removeItem(FKEY)}catch{}},frame:t=>{ensureImg();const go=()=>{if(!V)build();if(!ov)mount();pageEl=document.querySelector('main');const bd=$('board2');if(bd){const rb=bd.getBoundingClientRect();BX=rb.left+rb.width/2-innerWidth/2;BY=rb.top+rb.height/2-innerHeight/2;BR=rb.width*(230/520)}ov.hidden=false;size();running=false;frame(t)};if(img.complete)go();else img.addEventListener('load',go,{once:true})}};
 })();
